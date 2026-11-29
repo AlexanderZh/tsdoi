@@ -1,0 +1,9 @@
+day2/Pract/lightning_logs/*
+day2/Pract/models/*
+*.aux
+*.toc
+*.nav
+*.log
+*.out
+*.snm
+*.gz

@@ -1,0 +1,365 @@
+\documentclass{beamer}
+
+%поддержка русского языка
+\usepackage[utf8x]{inputenc}%кодировка
+\usepackage[english,russian]{babel}%переносы, многоязычность
+\usepackage{graphics,epsfig, listings,subfigure}
+\usepackage{xmpmulti}
+
+%\definecolor{kugreen}{RGB}{50,93,61}%для стиля
+%\definecolor{kugreenlys}{RGB}{132,158,139}
+%\definecolor{kugreenlyslys}{RGB}{173,190,177}
+%\definecolor{kugreenlyslyslys}{RGB}{214,223,216}
+
+\usepackage{beamerthemesplit}%для панельки снизу
+\newtheorem{rusdefn}{Определение}
+\newtheorem{rusmindexp}{Мысленный эксперимент}
+\newtheorem{rustheorem}{Теорема}
+\newenvironment{metaverbatim}{\verbatim}{\endverbatim}
+
+\mode<presentation>
+{  
+  \usetheme{CambridgeUS}
+  %\usetheme{Hannover}  
+  %\usecolortheme[named=kugreen]{structure}
+  \useinnertheme{circles}
+  \usefonttheme[onlymath]{serif}
+  \setbeamertemplate{blocks}[rounded][shadow=true]%внешний вид поля
+}
+%\logo{\includegraphics[width=0.05\textwidth]{cat}}%логотип в левом верхнем углу
+\setbeamertemplate{navigation symbols}{}%убирает символы навигации внизу
+
+\beamersetuncovermixins{\opaqueness<1>{30}}{\opaqueness<2->{25}}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+
+\title{ТСДиОИ - Технологии сбора данных из открытых источников}
+\subtitle{Лекция 3: Способы визуализации и диагностики процесса обучения.}
+\author{}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage \vspace{-0.5cm}
+}
+
+
+
+%\section{Тест}
+%\frame
+%{
+%\frametitle{Проверочная пяти(или больше)-минутка}
+%\includegraphics[width=0.7\textwidth]{UZHASY}
+%}
+
+\frame
+{
+\frametitle{План лекции}
+\tableofcontents
+}
+
+%\frame{
+%\frametitle{Текущий рейтинг}
+%\begin{center}
+%\includegraphics[width=0.7\textwidth]{rating_1609}\footnote{не помечены отсутствовашие на предыдущих двух занятиях}
+%\end{center}
+%}
+
+%\frame
+%{
+%\frametitle{Разбор}
+%}
+
+\section{Обучающая и контрольная выборки}
+
+\frame{
+\frametitle{Переобучение}
+\begin{columns}
+\column{0.6\textwidth}
+\begin{block}{Переобучение}
+Если модель слишком хорошо описывает данные обучающей выборки - это тоже плохо!
+\end{block}
+
+\begin{block}{Регуляризация}
+Регуляризация помогает справится с переобучением.
+\end{block}
+
+\begin{block}{}
+Но как понять, что мы столкнулись с переобучением?
+\end{block}
+
+\column{0.4\textwidth}
+\includegraphics[scale=0.3]{botan}
+\end{columns}
+}
+
+
+\frame
+{
+\frametitle{Обучающая и контрольная выборка}
+\begin{block}
+{Всю имеющуюся выборку делим на:}
+\begin{itemize}
+\item обучающую - 60-80\% 
+\item тестовую (контрольную) - 10-20\%
+\item кросс-валидационную - 10-20\%
+\end{itemize}
+\end{block}
+
+\pause
+
+\begin{block}{}
+На \textbf{обучающей выборке} минимизируем $J(\Theta)$.
+\end{block}
+\pause
+
+\begin{block}{}
+На \textbf{валидационной выборке} подбираем \textit{гиперпараметры} модели, например, $\lambda$, так, чтобы ошибка была минимальна.
+\end{block}
+
+\pause
+
+\begin{block}{}
+На \textbf{тестовой выборке} оцениваем ошибку для каждого набора параметров модели + \textit{гиперпараметров}.
+\end{block}
+}
+
+\frame
+{
+\frametitle{Пример}
+\begin{block}
+{Как разбить на обучающую и тестовую выборки следующие данные?}
+\begin{enumerate}
+\item $x=0,y=0$
+\item $x=0.15,y=0.2$
+\item $x=0.25,y=0.4$
+\item $x=0.55,y=0.5$
+\item $x=0.8,y=0.77$
+\item $x=0.9,y=1.0$
+\item $x=1.1,y=1.15$
+\item $x=1.2,y=1.23$
+\item $x=1.35,y=1.4$
+\item $x=1.5,y=1.53$
+\end{enumerate}
+\end{block}
+}
+
+%\section{Перерыв}
+%\frame
+%{
+%\frametitle{Перерыв}
+%\begin{center}
+%\includegraphics[width=0.3\textwidth]{break.png}
+%\end{center}
+%}
+
+\section{Смещение и дисперсия}
+\frame
+{
+\begin{block}{Крайности обучения с учителем}
+\begin{itemize}
+\item слишком сложная модель - есть риск переобучения - \textbf{высокая дисперсия}
+\item слишком простая модель - есть риск недообучения - \textbf{высокое смещение}
+\item компромисс: достаточно точно описать входные данные, при этом не перемудрить и сохранить способность к \textit{обобщению}.
+\end{itemize}
+
+\end{block}
+
+\begin{rusdefn}
+\textbf{Смещение} — это ошибка, возникающая в результате ошибочного предположения в алгоритме обучения. В результате большого смещения алгоритм может пропустить связь между признаками и выводом (недообучение).
+
+\textbf{Дисперсия} — это ошибка чувствительности к малым отклонениям в тренировочном наборе. При высокой дисперсии алгоритм может как-то трактовать случайный шум в тренировочном наборе, а не желаемый результат (переобучение).
+\end{rusdefn}
+}
+
+\section{Регуляризация-2}
+\frame{
+\frametitle{Регуляризация - уточнение}
+Полиномиальная регрессия: $h_\theta (x) = \theta_0 + \theta_1 x + \theta_2 x^2 + ... + \theta_n x^n$
+
+\pause
+
+Или многомерная регрессия: $h_\theta (x) = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + ... + \theta_n x_n$
+
+\pause
+
+\begin{rusdefn}
+Регуляризация - добавление штрафных слагаемых в функцию потерь $J(\theta)$ вида:
+
+$\lambda \theta_j^2$, где $\theta_j$ - параметры для высших порядков признаков ($j>0$). $\lambda$ - параметр регуляризации.
+
+Функция потерь будет записана в виде:
+$J(\theta) = \dfrac{1}{2m}\Sigma_{i=0}^m (h_\theta(x_i)-y_i)^2 + \dfrac{\lambda}{2m}\Sigma_{j=1}^n \theta_j^2$
+\end{rusdefn}
+
+\begin{block}{Вопрос}
+Как выглядит выражение для шага градиентного спуска?
+\end{block}
+}
+
+
+\section{Кривые обучения}
+\frame
+{
+\frametitle{Как можно визуализировать процесс обучения?}
+\begin{block}{}
+Количественная характеристика обучения $P$ (performance)
+\pause
+по-крайней мере для задачи регрессии 
+\pause - функция потерь J$(\theta)$.
+\end{block}
+\begin{block}
+{От чего можно построить зависимость $J(\theta)$}
+\begin{enumerate}
+\item от номера итерации градиентного спуска
+\item от размерности признакового пространства (или степени аппроксимирующего полинома) $n$
+\item от количества данных в обучающей выборке $m$
+\end{enumerate}
+\end{block}
+}
+
+\frame
+{\frametitle{Как можно визуализировать процесс обучения?}
+\begin{block}{Для чего можно рассчитать функцию потерь?}
+\begin{enumerate}
+\item обучающая выборка
+\item валидационная выборка
+\item тестовая выборка
+\end{enumerate}
+\end{block}
+}
+
+\frame
+{
+\frametitle{1. Визуализация градиентного спуска - это не кривая обучения}
+Эта кривая дает ответ на вопросы:
+\begin{itemize}
+\item сходится ли задача обучения
+\item получается ли найти оптимальные значения $\theta$
+\item \textbf{уменьшать или увеличивать $\alpha$, чтобы решить задачу}
+\end{itemize}
+}
+
+\frame
+{
+\frametitle{2. Анализ сложности модели - опять не кривая обучения}
+Эта кривая дает ответ на вопросы:
+\begin{itemize}
+\item большая ли дисперсия
+\item большое ли смещение
+\item \textbf{уменьшать или увеличивать сложность модели}
+\end{itemize}
+}
+
+\frame
+{
+\frametitle{3. Наконец, кривая обучения}
+\begin{rusdefn}
+Зависимость  $J(\theta)$ (также после градиентного спуска - минимальное значение) от количества данных в выборке - \textbf{кривая обучения}.
+\end{rusdefn}
+
+Эта кривая дает ответ на вопросы:
+\begin{itemize}
+\item большая ли дисперсия
+\item большое ли смещение
+\item уменьшать или увеличивать сложность модели
+\item уменьшать или увеличивать объем выборки
+\end{itemize}
+}
+
+\frame
+{
+\frametitle{4. Подбор баланса с помощью регуляризации}
+\begin{block}{Функция потерь}
+
+$J(\theta) = \dfrac{1}{2m}\Sigma_{i=0}^m (h_\theta(x_i)-y_i)^2 + \dfrac{\lambda}{2m}\Sigma_{j=1}^n \theta_j^2$
+
+\end{block}
+
+\begin{block}{}
+
+Задача - поиск оптимального $\lambda$
+
+\end{block}
+}
+
+
+\section{Мерики качества}
+\frame{
+\frametitle{Как быть для случая классификации? Метрики качества}
+\begin{block}{ошибка}
+$err(h_\Theta(x),y) = 1$, если: $h_\Theta(x) \geq 0.5\ and\ y = 0$  или
+$h_\Theta(x) < 0.5\ and\ y = 1$
+
+В противном случае $err(h_\Theta(x),y) = 1$
+\end{block}
+
+\pause
+
+\begin{block}{метрика качества (accuracy)}
+$Accuracy=\dfrac{P}{N}$
+\end{block}
+}
+
+\frame
+{
+\frametitle{Что делать, если классы несбалансированны?}
+\begin{block}{}
+\begin{itemize}
+\item Класс А - 97 образцов.
+\item Класс Б - 3 образца.
+\item Если классификатор все время выдает А, то $Accuracy=0.97$
+\item Однако очевидно, что классификатор работает некорректно
+\item нужны другие метрики
+\end{itemize}
+\end{block}
+
+\pause
+
+\begin{block}{точность (precision)}
+$P=\dfrac{TP}{TP+FP}$
+\end{block}
+
+\pause
+
+\begin{block}{полнота (recall)}
+$P=\dfrac{TP}{TP+FN}$
+\end{block}
+}
+
+\frame
+{
+\frametitle{Матрица несоответсвий (confustion matrix)}
+\includegraphics[width=\textwidth]{confusion-matrix}
+}
+
+\frame
+{
+\frametitle{F-мера}
+\begin{rusdefn}
+$F = \left(\beta^2+1\right)\frac{Precision \times Recall}{\beta^2 Precision + Recall}$
+\end{rusdefn}
+
+\begin{block}
+{}
+\begin{columns}
+\column{0.3\textwidth}
+$\beta=1$
+
+\includegraphics[width=\textwidth]{F-1}
+\column{0.3\textwidth}
+$\beta=1/4$
+
+\includegraphics[width=\textwidth]{F-1-over-4}
+\column{0.3\textwidth}
+$\beta=2$
+
+\includegraphics[width=\textwidth]{F-2}
+\end{columns}
+
+[http://bazhenov.me/blog]
+
+\end{block}
+}
+
+\end{document}

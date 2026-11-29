@@ -1,0 +1,659 @@
+\documentclass{beamer}
+
+%поддержка русского языка
+\usepackage[utf8x]{inputenc}%кодировка
+\usepackage[english,russian]{babel}%переносы, многоязычность
+\usepackage{graphics,epsfig, listings,subfigure}
+\usepackage{xmpmulti}
+
+%\definecolor{kugreen}{RGB}{50,93,61}%для стиля
+%\definecolor{kugreenlys}{RGB}{132,158,139}
+%\definecolor{kugreenlyslys}{RGB}{173,190,177}
+%\definecolor{kugreenlyslyslys}{RGB}{214,223,216}
+
+\usepackage{beamerthemesplit}%для панельки снизу
+\newtheorem{rusdefn}{Определение}
+\newtheorem{rusmindexp}{Мысленный эксперимент}
+\newtheorem{rustheorem}{Теорема}
+\newenvironment{metaverbatim}{\verbatim}{\endverbatim}
+
+\mode<presentation>
+{  
+  \usetheme{CambridgeUS}
+  %\usetheme{Hannover}  
+  %\usecolortheme[named=kugreen]{structure}
+  \useinnertheme{circles}
+  \usefonttheme[onlymath]{serif}
+  \setbeamertemplate{blocks}[rounded][shadow=true]%внешний вид поля
+}
+%\logo{\includegraphics[width=0.05\textwidth]{cat}}%логотип в левом верхнем углу
+\setbeamertemplate{navigation symbols}{}%убирает символы навигации внизу
+
+\beamersetuncovermixins{\opaqueness<1>{30}}{\opaqueness<2->{25}}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+
+\title{ТСДиОИ - Технологии сбора данных из открытых источников}
+\subtitle{Лекция 4: Искусственные нейронные сети}
+\author{}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage \vspace{-0.5cm}
+}
+
+
+\frame
+{
+\frametitle{План лекций}
+\tableofcontents
+}
+
+
+\section{Зачем нужны нейросети?}
+
+\frame{
+\frametitle{Существующие методы}
+\begin{block}{Классификация}
+\begin{itemize}
+\item для классификации используем логистическую регрессию
+\item если не хватает точности - вводим полинимиальные признаки
+\item чтобы не было переобучения - вводим регуляризацию
+\end{itemize}
+\end{block}
+
+\pause
+\begin{block}{Регрессия}
+\begin{itemize}
+\item для регрессии используем линейную регрессию
+\item если не хватает точности - вводим полинимиальные признаки (полиномиальная регрессия)
+\item чтобы не было переобучения - вводим регуляризацию
+\end{itemize}
+\end{block}
+}
+
+
+\frame
+{
+\frametitle{Вычислительная сложность логистической регрессии}
+\begin{block}{Алгоритм градиентного спуска}
+$Repeat$
+$ \lbrace$ 
+
+\vspace{0.3cm}
+
+\hspace{0.5cm}
+
+$\theta_j := \theta_j - \frac{\alpha}{m} \sum_{i=1}^m (h_\theta(x^{(i)}) - y^{(i)}) x_j^{(i)}$
+
+\vspace{0.3cm}
+
+$\rbrace$
+
+\end{block}
+
+\pause
+
+\pause
+\begin{block}{Вычислительная сложность обучения}
+$\sim O(n+1)$
+\end{block}
+
+\pause
+\pause
+\begin{block}{Вычислительная сложность работы}
+$\sim O(n+1)$
+\end{block}
+
+}
+
+\frame
+{
+\frametitle{Пример практической задачи}
+\begin{block}
+{Распознавание объекта на изображении}
+\begin{itemize}
+\item это обучение с учителем?
+\pause
+\item какой тип задачи (регрессия/классификация/кластеризация/...)?
+\pause
+\item что является признаками?
+\pause
+\item сколько признаков (1024х1024, 256 color), если используем квадратичную форму?
+\end{itemize}
+\end{block}
+
+\begin{block}{Мотивация}
+На примере логистической регрессии видно, что для реальных задач этот простой метод становится чрезвычайно вычислительно сложным и теряет эффективность. Требуется универсальный механизм для задач машинного обучения. И это - нейросети.
+\end{block}
+}
+
+\section{Нейрон как биологический объект}
+\frame
+{
+\frametitle{Биологический нейрон}
+\includegraphics[scale=0.7]{GFPneuron.png}
+}
+
+\frame
+{
+\frametitle{Биологический нейрон}
+\includegraphics[width=\textwidth]{Complete_neuron_cell_diagram_ru.png}
+}
+
+\frame
+{
+\begin{center}
+\includegraphics[width=0.5\textwidth]{Neuron3.png}
+\end{center}
+
+\begin{rusdefn}
+\textbf{Дендриты} — короткие и сильно разветвлённые отростки нейрона, служащие главным местом для образования влияющих на нейрон возбуждающих и тормозных \textbf{синапсов} (контакты между нейронами). \textbf{Имеет смысл ВХОДА}
+\end{rusdefn}
+\begin{rusdefn}
+\textbf{Аксон} - длинный отросток нейрона. Приспособлен для проведения возбуждения и информации от тела нейрона к нейрону или от нейрона к исполнительному органу. \textbf{Имеет смысл ВЫХОДА}
+\end{rusdefn}
+}
+
+\frame
+{
+\frametitle{Нейронные связи универсальны}
+\includegraphics[width=\textwidth]{neuron_universal}
+}
+
+\frame
+{
+\frametitle{Нейронные связи универсальны}
+\includegraphics[width=\textwidth]{neuron_universal2}
+}
+
+\frame
+{
+\frametitle{Reverse: чтение мыслей}
+\begin{center}
+\includegraphics[scale=0.5]{brain_rec1}\footnote{Deep image reconstruction from human brain activity, Guohua Shen, Tomoyasu Horikawa, KeiMajima and Yukiyasu Kamitani}
+\end{center}
+}
+
+\frame
+{
+\frametitle{Reverse: чтение мыслей}
+\begin{center}
+\includegraphics[scale=0.4]{brain_rec2}
+\end{center}
+}
+
+\frame
+{
+\frametitle{Reverse: чтение мыслей}
+\begin{center}
+\includegraphics[scale=0.4]{brain_rec3}
+\end{center}
+}
+
+
+\section{Аппаратные реализации нейронов}
+\frame
+{
+\includegraphics[width=\textwidth]{F1optics}\footnote{All-optical machine learning using diffractive deep neural networks, Xing Lin, Yair Rivenson, Nezih T. Yardimci, Muhammed Veli, Yi Luo}
+}
+
+\frame
+{
+\includegraphics[width=\textwidth]{F2optics}
+}
+
+\frame
+{
+\includegraphics[width=\textwidth]{F3optics}
+}
+
+\frame
+{
+\includegraphics[width=\textwidth]{F4optics}
+}
+
+\section{Формальный нейрон}
+
+\frame
+{
+\begin{center}
+\includegraphics[width=0.5\textwidth]{Neuron3.png}
+\end{center}
+
+\begin{rusdefn}
+\textbf{Дендриты} — короткие и сильно разветвлённые отростки нейрона, служащие главным местом для образования влияющих на нейрон возбуждающих и тормозных \textbf{синапсов} (контакты между нейронами). \textbf{Имеет смысл ВХОДА}
+\end{rusdefn}
+\begin{rusdefn}
+\textbf{Аксон} - длинный отросток нейрона. Приспособлен для проведения возбуждения и информации от тела нейрона к нейрону или от нейрона к исполнительному органу. \textbf{Имеет смысл ВЫХОДА}
+\end{rusdefn}
+}
+
+\frame{
+\frametitle{Формальный нейрон}
+\begin{center}
+\includegraphics[width=0.85\textwidth]{formal_neuron.png}
+\end{center}
+}
+
+\frame{
+\frametitle{Формальный нейрон}
+\begin{rusdefn}
+\textbf{Искусственный нейрон} - упрощенная модель биологического нейрона, представляет собой взвешенный сумматор с нелинейной \textbf{функцией активации}.
+\end{rusdefn}
+
+Возможные функции активации (непрерывная, дифференцируемая):
+\begin{itemize}
+\item сигма функция: $g(z)=\dfrac{1}{1+e^{-z}}$
+\item гиперболический тангенс: $th(z)=\dfrac{e^z-e^{-1}}{e^z+e^{-1}}$
+\item радиально-базисная функция: $f_r(z)=exp(-\dfrac{S-R}{2\sigma^2})$, где $S=||X-C||$
+\end{itemize}
+}
+
+\frame{
+\frametitle{Типы нейронов}
+\begin{rusdefn}
+\textbf{Входные нейроны} — принимают исходный вектор, кодирующий входной сигнал. Как правило, эти нейроны не выполняют вычислительных операций, а просто передают полученный входной сигнал на выход, возможно, усилив или ослабив его;
+\end{rusdefn}
+\begin{rusdefn}
+\textbf{Выходные нейроны} — представляют из себя выходы сети. В выходных нейронах могут производиться какие-либо вычислительные операции;
+\end{rusdefn}
+\begin{rusdefn}
+\textbf{Промежуточные нейроны} — выполняют основные вычислительные операции
+\end{rusdefn}
+}
+
+
+\section{Искусственная нейросеть}
+\frame
+{
+\frametitle{Искусственная нейросеть}
+
+Последовательно применяем операции от входа к выходу:
+
+\vspace{0.5cm}
+
+$a_1^{(2)} = g(\Theta_{10}^{(1)}x_0 + \Theta_{11}^{(1)}x_1 + \Theta_{12}^{(1)}x_2 + \Theta_{13}^{(1)}x_3)$
+
+\vspace{0.5cm}
+
+$a_2^{(2)} = g(\Theta_{20}^{(1)}x_0 + \Theta_{21}^{(1)}x_1 + \Theta_{22}^{(1)}x_2 + \Theta_{23}^{(1)}x_3)$
+
+\vspace{0.5cm}
+
+$a_3^{(2)} = g(\Theta_{30}^{(1)}x_0 + \Theta_{31}^{(1)}x_1 + \Theta_{32}^{(1)}x_2 + \Theta_{33}^{(1)}x_3) $
+
+\vspace{0.8cm}
+
+$h_\Theta(x) = a_1^{(3)} = g(\Theta_{10}^{(2)}a_0^{(2)} + \Theta_{11}^{(2)}a_1^{(2)} + \Theta_{12}^{(2)}a_2^{(2)} + \Theta_{13}^{(2)}a_3^{(2)})$
+}
+
+\section{Примеры}
+\frame
+{
+\frametitle{Примеры}
+\begin{itemize}
+\item AND
+\item OR
+\item NOR
+\item XOR
+\end{itemize}
+}
+
+\section{Перцептрон и скрытые слои}
+
+\frame
+{
+\frametitle{Перцептрон (Розенблатта)}
+\begin{columns}
+\column{0.65\textwidth}
+\includegraphics[scale=1]{Rosenblatt.jpg}
+\column{0.35\textwidth}
+\begin{block}{}
+1960 г. - нейрокомпьютер Марк-1, распознавание букв английского алфавита.
+\end{block}
+\end{columns}
+}
+
+\frame
+{
+\frametitle{Перцептрон (Розенблатта)}
+\begin{columns}
+\column{0.65\textwidth}
+\includegraphics[scale=0.2]{perceptron}
+\column{0.35\textwidth}
+\begin{itemize}
+\item один скрытый слой
+\item прямое распространение
+\item пороговая функция активации
+\end{itemize}
+\end{columns}
+}
+
+\frame
+{
+\frametitle{Перцептрон (Розенблатта)}
+\begin{columns}
+\column{0.65\textwidth}
+\includegraphics[scale=0.2]{perceptron}
+\column{0.35\textwidth}
+\textbf{Обучение} элементарного перцептрона состоит в изменении весовых коэффициентов $w_i$ связей A-R. Веса связей S-A (которые могут принимать значения {-1; 0; +1}) и значения порогов A-элементов выбираются случайным образом в самом начале и затем \textbf{не изменяются}
+\end{columns}
+}
+
+\frame{
+\frametitle{Определения}
+\begin{rusdefn}
+\textbf{Простым S-элементом} (сенсорным) является чувствительный элемент, который от воздействия какого-либо из видов энергии (например, света, звука, давления, тепла и т. п.) вырабатывает сигнал. Если входной сигнал превышает некоторый порог $\Theta$, на выходе элемента получаем $+1$, в противном случае — 0.
+
+\textbf{Простым A-элементом} (ассоциативным) называется логический решающий элемент, который даёт выходной сигнал +1, когда алгебраическая сумма его входных сигналов превышает некоторую пороговую величину $\Theta$ (говорят, что элемент активный), в противном случае выход равен нулю.
+\end{rusdefn}
+}
+
+\frame{
+\frametitle{Определения}
+\begin{rusdefn}
+\textbf{Простым R-элементом} (реагирующим, то есть действующим) называется элемент, который выдаёт сигнал $+1$, если сумма его входных сигналов является строго положительной, и сигнал -1, если сумма его входных сигналов является строго отрицательной. Если сумма входных сигналов равна нулю, выход считается либо равным нулю, либо неопределённым
+
+\textbf{Перцептрон} представляет собой сеть, состоящую из S-, A-, R-элементов, с переменной матрицей взаимодействия $W$ (элементы которой $w_{i,j}$ - весовые коэффициенты), определяемой последовательностью прошлых состояний активности сети
+\end{rusdefn}
+
+}
+
+\section{Задачи регрессии и классификации}
+\frame
+{
+\frametitle{Задачи регрессии и классификации}
+Регрессия:
+\begin{enumerate}
+\item единственный выходной нейрон
+\end{enumerate}
+
+Классификация:
+\begin{enumerate}
+\item позиционное кодирование
+\item конфигурационное кодирование
+\end{enumerate}
+}
+
+
+\section{Метод обратного распространения ошибки}
+\frame
+{
+\frametitle{Функция потерь для логистической регрессии}
+$J(\theta) = \frac{1}{m} \cdot \left(-y^{T}\log(h)-(1-y)^{T}\log(1-h)\right) + $
+\pause
+$\dfrac{\lambda}{2m}\sum_{j=1}^n \theta_j^2$
+
+\vspace{0.5cm} где 
+$h_\theta (x) = g ( \theta^T x )$, где $ g(z) = \dfrac{1}{1 + e^{-z}}$, $ z = \theta^T x $
+
+
+}
+
+
+\frame
+{
+$J(\Theta) = - \frac{1}{m} \sum_{i=1}^m \sum_{k=1}^K \left[y^{(i)}_k \log ((h_\Theta (x^{(i)}))_k) + (1 - y^{(i)}_k)\log (1 - (h_\Theta(x^{(i)}))_k)\right]$
+\pause
+\vspace{0.5cm}
+$ + \frac{\lambda}{2m}\sum_{l=1}^{L-1} \sum_{i=1}^{s_l} \sum_{j=1}^{s_{l+1}} ( \Theta_{j,i}^{(l)})^2$
+}
+
+
+\frame
+{
+\includegraphics[width=\textwidth]{backprop.png}
+}
+
+\section{Задачи обучения}
+\frame
+{
+\frametitle{Задачи машинного обучения и функция потерь}
+\begin{block}{Обозначения}
+\begin{itemize}
+\item $m$ - количество образцов во входных данных, $n$ - количество признаков
+\item $x^{(i)}=\left( \begin{array}{c}
+x_1^{(i)} \\ 
+x_2^{(i)} \\ 
+... \\ 
+x_n^{(i)}
+\end{array}\right)$ - $i$-ый образец из 
+
+\item $X=\left( \begin{array}{cccc}
+x_1^{(1)} & x_1^{(2)} & ... & x_1^{(m)} \\ 
+x_1^{(1)} & x_1^{(2)} & ... & x_1^{(m)} \\ 
+... & ... & ... & ... \\ 
+x_n^{(1)} & x_n^{(2)} & ... & x_n^{(m)} \\ 
+\end{array} \right)$ - в матричном виде, $n \times m$
+
+\item $Y = \left( \begin{array} {cccc} y_1 & y_2 & ... & y_m \end{array} \right) $, $y_j$ может тоже быть вектором
+
+\item работа модели:  $Y_{predicted} = H(\Theta,X) = H_{\Theta}(X)$
+\end{itemize}
+\end{block}
+}
+
+\frame
+{
+\frametitle{Задачи машинного обучения и функция потерь}
+\begin{block}{Оценка качества}
+\begin{itemize}
+\item $Y$ vs $Y_{predicted}=H(\Theta, X)$ - насколько сильно предсказания отклоняются от реальных данных
+\item $J(\Theta)$ - функция потерь, количественно характеризует \textit{performance} модели, определена как для обучающей выборки (длины $m$), так и для тестовой (длины $m'$)
+\end{itemize}
+\end{block}
+
+\begin{block}{Регуляризация - штраф за сложность}
+\begin{itemize}
+\item  много значимых параметров - большой штраф (нечего усложнять без необходимости)
+\item  регуляризирующий член ($K$ -  количество параметров модели): $R(\Theta) = \dfrac{\lambda}{2m}\sum_{k=1}^{K}\Theta_k^2 \sim \Vert \Theta \Vert ^2$
+\end{itemize}
+\end{block}
+}
+
+
+\frame
+{
+\frametitle{Задачи машинного обучения и функция потерь}
+
+\begin{block}{Регрессия}
+$J(\theta) = \dfrac{1}{m} \sum_{i=1}^{m} \Vert h^{(i)} - y^{(i)} \Vert ^2 = \dfrac{1}{2m} \sum_{i=1}^{m} \sum_{j=1}^{w} (h_j^{(i)} - y_j^{(i)})^2 =^{w=1}= \dfrac{1}{2m} \sum_{i=1}^{m} (h^{(i)} - y^{(i)})^2 = \dfrac{1}{2m} \sum_{i=1}^m (h^{(i)2} + y^{(i)2} - 2 h^{(i)}y^{(i)} ) = \dfrac{1}{2m} (\Vert H \Vert^2 + \Vert Y \Vert^2 - 2\cdot Y^T H)$
+\end{block}
+
+
+\begin{block}{Классификация}
+$J(\theta) = \frac{1}{m} \cdot \left(-Y^{T}\log(H)-(1-Y)^{T}\log(1-H)\right)$
+\end{block}
+
+\begin{block}{Регуляризация}
+\begin{itemize}
+\item для обоих вариантов можем добавить $R$ ($K$ -  количество параметров модели, не обязательно равно количеству признаков)
+\item  $R(\Theta) = \dfrac{\lambda}{2m}\sum_{k=1}^{K}\Theta_k^2 \sim \Vert \Theta \Vert ^2$
+\end{itemize}
+\end{block}
+}
+
+
+\frame
+{
+\frametitle{Метод градиентного спуска}
+\begin{block}{Задача}
+Найти оптимальные параметры $\Theta$
+\end{block}
+
+\begin{block}{Решение}
+\begin{itemize}
+\item найти минимуму функции $J(\Theta)$ отклонений модели от реальных данных
+\item минимизируем по параметрам модели $\Theta$
+\item для поиска минимума нам необходимы значения $J(\theta)$ и ее частных производных $\dfrac{\partial J(\Theta)}{\partial \Theta_j}$
+\item будем менять параметры $\theta_j := \theta_j - \alpha \cdot \dfrac{\partial J(\Theta)}{\partial \Theta_j} \Leftrightarrow \Theta := \Theta - \alpha \cdot \nabla J$
+\item пачка обучающей выборки $m$ - размер батча, $m=1$ - стохастический градиентный спуск
+\end{itemize}
+\end{block}
+}
+
+\frame
+{
+\frametitle{Что нужно для градиентного спуска?}
+\pause
+\begin{itemize}
+\item $\alpha$ -  скорость спуска
+\pause
+\item $J(\Theta)$ - функция потерь, как функция параметров модели $\Theta$
+\pause
+\item $\nabla J(\Theta)$ - градиент, как функция параметров модели $\Theta$
+\pause
+\item $\lambda$ - параметр регуляризации
+\item продвинутые методы сами могут подстраивать $\alpha$
+\end{itemize}
+
+\begin{block}{Задание на лабораторную работу 1}
+Реализовать функцию, реализующую алгоритм градиентного спуска. На вход - $\alpha$, $\lambda$, функция градиента $\nabla J (\Theta)$, функция $J(\Theta)$.
+
+Можно использовать лямбда-функцию.
+
+\textbf{Конкурс на самое быстрое решение приветствуется) (+10)
+}\end{block}
+}
+
+\frame
+{
+\frametitle{Искусственная нейронная сеть}
+\begin{block}{Принцип работы}
+Каждый $j$-ый нейрон $l+1$-го слоя размера $S_l$ нейронов осуществляет:
+\begin{enumerate}
+\item операцию взвешенного суммирования $i$-ым входам  $z_j^{l+1} = \sum_{i=0}^{S_l} \theta_i^l a_i^l \Leftrightarrow z^{(l+1)}= \Theta^{(l)} a^{(l)}$
+\item применяет затем функцию активации $a_j^{l+1} = g(z_j^{l+1}) = \dfrac{1}{1+\exp(-\beta z_j^{l+1})} \Leftrightarrow a^{l+1} = g(z^{l+1})$
+\item $a^1 = x$, $a^L = h(\theta,x)$  
+\end{enumerate}
+\end{block}
+
+\begin{itemize}
+\item одна из реализаций машинного обучения: решает задачу классификации или регрессии
+\item в целом, осуществляет преобразование $Y_{pred} = H(\Theta,X)$
+\item имеет набор параметров $\Theta$ - веса нейронов всех слоев
+\item что найти оптимальные параметры с помощью градиентного спуска, нужно найти \textit{градиенты}
+\end{itemize}
+}
+
+\frame
+{
+\frametitle{Функция потерь для ИНС}
+\begin{block}{Классификация}
+$J(\Theta) = - \frac{1}{m} \sum_{i=1}^m \sum_{k=1}^K \left[y^{(i)}_k \log ((h_\Theta (x^{(i)}))_k) + (1 - y^{(i)}_k)\log (1 - (h_\Theta(x^{(i)}))_k)\right]$
+\vspace{0.5cm}
+$ + \frac{\lambda}{2m}\sum_{l=1}^{L-1} \sum_{i=1}^{s_l} \sum_{j=1}^{s_{l+1}} ( \Theta_{j,i}^{(l)})^2$
+\end{block}
+
+\begin{block}{Регрессия}
+$J(\Theta) = - \frac{1}{2m} \sum_{i=1}^m \sum_{k=1}^K \left[y^{(i)}_k - h^{(i)}_k\right]^2$
+\vspace{0.5cm}
+$ + \frac{\lambda}{2m}\sum_{l=1}^{L-1} \sum_{i=1}^{s_l} \sum_{j=1}^{s_{l+1}} ( \Theta_{j,i}^{(l)})^2$
+\end{block}
+
+\textbf{Здесь считаем только по $K$ нейронам выходного слоя, но каждый нейрон вносит вклад в общую ошибку!
+}}
+
+\frame
+{
+\frametitle{Для последнего $L$-ого слоя ИНС}
+Выход (с которым можно сравнить значения из обучающей выборки):
+
+$a_j^{L} = g(z_j^{L}) = g\left[ \sum_{i=0}^{S_{L-1}} \theta_i^{L-1} a_i^{L-1} \right]$
+
+\vspace{0.5cm}
+
+Значение градиента: 
+$\dfrac{\partial J}{\partial \theta_{i,j}^{L-1}} = \dfrac{\partial J}{\partial z_j} \dfrac{\partial z_j}{\partial \theta_{i,j}} = a_i^{L-1} \cdot \dfrac{\partial J}{\partial z_j}$
+
+\vspace{0.5cm}
+
+Посчитаем теперь: $\dfrac{\partial J}{\partial z_j} = \dfrac{\partial J}{\partial a_j^{L}} \cdot \dfrac{\partial a_j^{L}}{\partial z_j}$, где $\dfrac{\partial J}{\partial a_j^{L}}$ - потеря по j-  ому выходу сети, для регрессии:
+
+\vspace{0.5cm}
+
+$\dfrac{\partial J}{\partial a_j^{L}} = \dfrac{1}{2}\cdot \dfrac{\partial}{\partial a_j^L} \left[y_j - a_j \right]^2 = -(y_j - a_j) = \delta_j^{(L)}$
+
+}
+
+
+\frame
+{
+\frametitle{Для последнего $L$-ого слоя ИНС}
+Второй множитель - производная функции активации:
+
+$\dfrac{\partial a_j^{L}}{\partial z_j} = \dfrac{\partial}{\partial z_j} \left[ \dfrac{1}{1+\exp(-\beta z_j)} \right] =
+(-\beta) \exp(-\beta z_j) \left[ -\dfrac{1}{(1+\exp(-\beta z_j))^2} \right] =
+\beta \dfrac{\exp(-\beta z_j)}{(1+\exp(-\beta z_j))^2} = \beta \dfrac{1-g(z_j)}{g(z_j)} \cdot g^2(z_j) = \beta  g(z_j) \left[ 1-g(z_j) \right] = \beta  a_j \left[ 1-a_j \right]$
+
+\vspace{0.5cm}
+
+Собираем вместе:
+$\dfrac{\partial J}{\partial \theta_{i,j}^{L-1}} = a_i^{L-1} \cdot 2\delta^{(L)} \cdot \beta a_j \left[ 1-a_j \right] = 2 a_i^{(L-1)} \beta a_j^{(L)}\left[ 1-a_j^{(L)} \right] \delta^{(L)}$
+
+
+}
+
+\frame
+{
+\frametitle{Для произвольного $l$-ого слоя ИНС}
+
+Значение градиента (суммирование по дочерним узлам - $C(j)$): 
+$\dfrac{\partial J}{\partial \theta_{i,j}^{l-1}} = 
+\dfrac{\partial J}{\partial z_j} \dfrac{\partial z_j}{\partial \theta_{i,j}} = a_i^{l-1} \cdot \dfrac{\partial J}{\partial z_j} = a_i^{l-1} \cdot \sum_{k \in C(j)}\dfrac{\partial J}{\partial z_k} \dfrac{\partial z_k}{\partial z_{j}}$
+
+\vspace{0.5cm}
+
+Частная производная: $\dfrac{\partial z_k}{\partial z_j} = \dfrac{\partial z_k}{\partial a_k^{l}} \cdot \dfrac{\partial a_k^{l}}{\partial z_j}$, где $\dfrac{\partial z_k}{\partial a_k^{l}} = \theta_{j,k}\cdot \dfrac{\partial a_k^{l}}{\partial z_j}$.
+
+Совершенно аналогично выходит (производная функции активации):
+$\dfrac{\partial a_k^{l}}{\partial z_j} = \beta  a_j \left[ 1-a_j \right]$
+
+\vspace{0.5cm}
+
+А т.к. $\dfrac{\partial J}{\partial z_k}$ - то же, но для следующего слоя справедливо:
+
+$\dfrac{\partial J}{\partial \theta_{i,j}^{l-1}} = a_i^{l-1} \cdot \beta  a_j \left[ 1-a_j \right] \cdot \sum \left( \theta_{j,k} \delta_k^{l} \right) $, где
+$\delta_k^l = \dfrac{\partial J}{\partial z_k}$
+
+}
+
+\frame
+{
+\frametitle{Собираем вместе - алгоритм}
+\vspace{0.3cm}
+$\Delta_{ij}^{(l)} := 0$  $\forall{i,j,l}$
+
+\vspace{0.3cm}
+Цикл по $i$ от $1$ до $m$:
+   
+\vspace{0.1cm}
+\hspace{1cm} $a^{(1)} := x^{(i)}$, прямое распространение: $a_i^{(l)}$ для $l= 2,3, ..., L$
+   
+\vspace{0.1cm}
+\hspace{1cm} зная $y^{(i)}$, рассчитываем $\delta^{L} = a^{(L)}-y^{(i)}$
+   
+\vspace{0.1cm}
+\hspace{1cm} рассчитываем все остальные: $\delta^{(L-1)},\delta^{(L-2)},...,\delta^2$:
+
+\hspace{1cm} $\delta^l =  (\Theta^{l})^T\delta^{l+1} a^l.*(1-a^l)$
+
+   
+\vspace{0.1cm}
+\hspace{1cm} $\Delta_{ij}^{(l)} := \Delta_{ij}^{(l)} + a_j^{(l)}\delta_i^{(l+1)}$
+
+\vspace{0.3cm}
+$D_{ij}^{(l)}:=\dfrac{1}{m} \Delta_{ij}^{(l)}+\lambda\Theta_{ij}^{(l)}$ при $j\neq 0$
+
+\vspace{0.1cm}
+$D_{ij}^{(l)}:=\dfrac{1}{m} \Delta_{ij}^{(l)}$, при $j=0$
+
+\vspace{0.1cm}
+$\dfrac{\partial}{\partial \Theta_{ij}^{(l)}} J(\Theta)=D_{ij}^{(l)}$
+}
+
+
+
+\end{document}

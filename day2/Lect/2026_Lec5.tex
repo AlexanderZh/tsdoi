@@ -1,0 +1,564 @@
+\documentclass{beamer}
+
+%поддержка русского языка
+\usepackage[utf8x]{inputenc}%кодировка
+\usepackage[english,russian]{babel}%переносы, многоязычность
+\usepackage{graphics,epsfig, listings,subfigure}
+\usepackage{xmpmulti}
+
+%\definecolor{kugreen}{RGB}{50,93,61}%для стиля
+%\definecolor{kugreenlys}{RGB}{132,158,139}
+%\definecolor{kugreenlyslys}{RGB}{173,190,177}
+%\definecolor{kugreenlyslyslys}{RGB}{214,223,216}
+
+\usepackage{beamerthemesplit}%для панельки снизу
+\newtheorem{rusdefn}{Определение}
+\newtheorem{rusmindexp}{Мысленный эксперимент}
+\newtheorem{rustheorem}{Теорема}
+\newenvironment{metaverbatim}{\verbatim}{\endverbatim}
+
+\mode<presentation>
+{  
+  \usetheme{CambridgeUS}
+  %\usetheme{Hannover}  
+  %\usecolortheme[named=kugreen]{structure}
+  \useinnertheme{circles}
+  \usefonttheme[onlymath]{serif}
+  \setbeamertemplate{blocks}[rounded][shadow=true]%внешний вид поля
+}
+%\logo{\includegraphics[width=0.05\textwidth]{cat}}%логотип в левом верхнем углу
+\setbeamertemplate{navigation symbols}{}%убирает символы навигации внизу
+
+\beamersetuncovermixins{\opaqueness<1>{30}}{\opaqueness<2->{25}}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+
+\title{ТСДиОИ - Технологии сбора данных из открытых источников}
+\subtitle{Лекция 5: Разновидности нейросетей}
+\author{}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage \vspace{-0.5cm}
+}
+
+
+\section{Сверточные сети}
+\frame
+{
+\frametitle{Свертночные нейросети - CNN}
+}
+
+
+\frame
+{
+\frametitle{CNN - мотивация}
+\pause
+\begin{block}{Зачем они нужны?}
+\begin{itemize}
+\pause
+\item ИНС - вычислительная реализация модели обучения биологических систем;
+\textbf{сверточные сети} - моделирование зрения животных
+\pause
+\item анализ изображения перцептроном - очень много нейронов и весов: кроме сложности вычислений еще и риск переобучения
+\pause
+\item использование \textbf{свертки} уменьшает необходимое количество нейронов
+\end{itemize}
+\end{block}
+}
+
+\frame
+{
+\frametitle{CNN - что такое свертка и пулинг}
+\includegraphics[width=\textwidth]{convNpool}
+}
+
+\frame
+{
+\frametitle{CNN - основные понятия}
+\begin{block}{}
+\begin{enumerate}
+\pause
+\item ядро свертки
+\pause
+\item применение ядер к изображению формирует \textit{каналы}
+\pause
+\item \textit{пулинг} - понижение размерности изображений без увеличения количества каналов
+\pause
+\item веса ядер обучаются в ходе обучения сети - \textit{backpropagation}
+\pause
+\item ядра "запоминают" визуальные признаки изображений
+\item сверточные сети хорошо распараллеливаются
+\end{enumerate}
+\end{block}
+}
+
+
+\frame
+{
+\frametitle{CNN для задач классификации}
+\includegraphics[width=\textwidth]{CNN_classification}
+}
+
+
+\frame
+{
+\frametitle{CNN - примеры}
+\begin{itemize}
+\item AlexNet
+\item VGG
+\item LeNet
+\item есть сверточные слои и в моделях Yolo, U-net и других
+\end{itemize}
+
+}
+
+
+\section{Рекуррентные нейросети}
+
+\frame{
+\frametitle{Рекуррентные нейросети}
+}
+
+\frame
+{
+\frametitle{RNN - мотивация}
+\pause
+\begin{block}{Зачем они нужны?}
+\begin{itemize}
+\item в качестве входных данных - временной ряд
+\item если подавать на вход перцептрона короткий блок - не получится поймать длинные зависимости
+\item если подавать на вход перцептрона весь текст - проблемы аналогично CNN (много параметров - переобучение)
+\item надо "запоминать" предыдущие данные
+\end{itemize}
+\end{block}
+}
+
+\frame
+{
+\frametitle{RNN - устройство}
+\begin{center}
+\includegraphics[width=\textwidth]{rnn/450px-RNN.png}
+\end{center}
+}
+
+\frame
+{
+\frametitle{RNN - устройство}
+\begin{center}
+\includegraphics[width=\textwidth]{rnn/450px-RNN_layer.png}
+\end{center}
+}
+
+\frame
+{
+\frametitle{RNN - устройство}
+\begin{center}
+\includegraphics[width=\textwidth]{rnn/450px-RNN_BPTT.jpg}
+\end{center}
+}
+
+\frame
+{
+\frametitle{RNN - работа}
+$S_{k} = f(S_{k-1} \cdot W_{rec} + X_k \cdot W_x)$
+
+\includegraphics[width=\textwidth]{rnn_learn}
+
+
+}
+
+
+\frame
+{
+\frametitle{RNN - обучение backpropagation through time}
+
+Общая ошибка $\xi$ после прямого распространения рассчитывается как среднеквадратичное отклонение гипотезы $h$ от целевого значения $y$. Усреднение проводится по всем входным цепочкам $x_i$.
+
+\vspace{0.3cm}
+
+Градиент ошибки записывается цепочкой частных производных:
+
+$\frac{\partial \xi}{\partial S_{k-1}} 
+= \frac{\partial \xi}{\partial S_{k}} \frac{\partial S_{k}}{\partial S_{k-1}}
+= \frac{\partial \xi}{\partial S_{k}} w_{rec}$
+
+
+\vspace{0.3cm}
+
+При этом для последнего элемента последовательности:
+$\frac{\partial \xi}{\partial y} = \frac{\partial \xi}{\partial S_{n}}$
+
+
+\vspace{0.3cm}
+
+
+Аналогично методу обратного распространения ошибки выражаем градиент функции потерь для внутренних весов сети:
+$\frac{\partial \xi}{\partial w_x} 
+= \sum_{k=0}^{n} \frac{\partial \xi}{\partial S_{k}} x_k$
+
+
+\vspace{0.3cm}
+
+И для веса связей между разными моментами времени:
+$\frac{\partial \xi}{\partial w_{rec}} 
+= \sum_{k=1}^{n} \frac{\partial \xi}{\partial S_{k}} S_{k-1}$
+}
+
+\frame
+{
+\frametitle{RNN - для случая sequence-to-sequence}
+\begin{center}
+\includegraphics[width=\textwidth]{rnn/400px-RNN_BPTT_GRAD.png}
+\end{center}
+}
+
+\frame
+{
+\frametitle{RNN - двунаправленные}
+\begin{center}
+\includegraphics[width=\textwidth]{bidir_rnn}
+\end{center}
+}
+
+
+\frame
+{
+\frametitle{RNN - проблемы с градиентом}
+\begin{block}{Из-за длинных цепочек частных производных:}
+\begin{itemize}
+\item затухание градиента (\textit{vanishing})
+\item взрывной рост градиента (\textit{exploding})
+\end{itemize}
+\end{block}
+
+На практике влияет на то, что не получается поймать длинные зависимости. С взрывным ростом можно справиться "обрубая" градиент (\textit{gradient clipping})
+
+Но что делать с затуханием градиента?
+\pause
+
+LSTM - long short term memory
+
+GRU - gated recurrent unit 
+}
+
+\frame
+{
+\frametitle{RNN - GRU/LSTM}
+\begin{center}
+\includegraphics[width=\textwidth]{GRUvsLSTM}
+\end{center}
+
+[https://stanford.edu/]
+}
+
+\frame
+{
+\frametitle{RNN/LSTM/GRU}
+\begin{center}
+\includegraphics[width=\textwidth]{RNN-vs-LSTM-vs-GRU-1024x308}
+\end{center}
+}
+
+
+\section{Генеративно-состязательные сети (GAN)}
+
+\frame{
+\frametitle{Generative adversarial networks - GAN}
+}
+
+\frame{
+\frametitle{Обучение с подкреплением}
+\includegraphics[width=\textwidth]{reinforcement.jpg}
+\begin{block}{}
+Агент (\textit{agent}) обучается под руководством статичной внешней среды (\textit{environment}).
+
+\textbf{Что если построить систему, которая сама себя тренирует?
+}\end{block}
+}
+
+
+
+
+\frame{
+\frametitle{Generative adversarial networks - GAN}
+\begin{columns}
+\column{0.7\textwidth}
+\includegraphics[width=\textwidth]{GAN_1st}
+\column{0.3\textwidth}
+[Generative Adversarial Nets
+
+Ian J. Goodfellow et al, \textbf{2014}]
+\end{columns}
+}
+
+\frame{
+\frametitle{Основная идея}
+\includegraphics[width=\textwidth]{GAN_scheme}
+}
+
+\section{Интуитивное описание}
+\frame{
+\frametitle{Наглядный пример (контрафактный алкоголь)}
+\includegraphics[width=\textwidth]{GAN_intuit}
+}
+
+\section{Формализованное описание}
+\frame{
+\frametitle{Некоторые определения}
+\begin{block}{Вероятность и правдоподобие}
+\begin{itemize}
+\item какова вероятность, что монетка выпадет 100 раз подряд орлом вверх?
+\item насколько правдоподобно, что монетка не шулерская, если она выпала 100 раз подряд орлом вверх?
+\end{itemize}
+\end{block}
+\begin{block}{Задача GAN}
+Задача сгенерировать модель, обладающую \textit{максимальным правдоподобием}.
+\end{block}
+}
+
+\frame{
+\frametitle{Некоторые определения}
+\begin{rusdefn}
+\textbf{Функция правдоподобия} - совместное распределение выборки из параметрического распределения ($P(x,\theta)$), рассматриваемое как функция параметра ($\theta$).
+
+Пусть $P(x) = P(x|\theta)$ - вероятность события $x$ при фиксированном $\theta$. 
+
+Обратно, функция правдоподобия 
+
+$L(\theta|x) = P_\theta(x)=P_\theta(x=X)$
+
+харакетризует, насколько правдободобно выбранное значение $\theta$ при известном событии $X$.
+\end{rusdefn}
+
+\begin{block}{Максимизация функции правдоподобия}
+$X={x_i}$ - события, требуется найти такой набор параметров $\theta$ модели, чтобы:
+
+$\theta = argmax_\theta \Pi_i (p_{model}(x_i;\theta)) = argmax_\theta \Sigma_i log(p_{model}(x_i;\theta))$
+
+\end{block}
+
+}
+
+
+\frame{
+\frametitle{Алгоритм (само)обучения GAN}
+\includegraphics[width=0.8\textwidth]{GAN_formula}, где
+\begin{itemize}
+\item $z$ - шумовая выборка
+\item $G(z)$ - генератор, отображение шумовой выборки на события $x$
+\item $D(x)$ - работа дискриминатора по классификации реальных примеров (\textit{real})
+\item $D(G(z))$ - работа дискриминатора по классификации сгенерированных примеров (\textit{fake})
+\end{itemize}
+}
+
+\frame{
+\frametitle{Алгоритм (само)обучения GAN: пример}
+\includegraphics[width=\textwidth]{GAN_original}
+
+\begin{columns}
+
+\column{0.4\textwidth}
+\begin{itemize}
+\item точки - известные события
+\item зеленая кривая - генератор
+\item синий пунктир - дискриминатор
+\end{itemize}
+
+\column{0.6\textwidth}
+\begin{block}{Процесс обучения GAN}
+\begin{enumerate}
+\item дискриминатор (классификатор) обучается отличать real vs fake
+\item генератор становится хитрее
+\item дискриминатор не может отличить real vs fake
+\end{enumerate}
+\end{block}
+
+\end{columns}
+}
+
+
+\frame{
+\frametitle{Алгоритм (само)обучения GAN: подробно}
+\includegraphics[width=1.4\textwidth]{GAN_orig_learn}
+}
+
+\frame{
+\frametitle{Чуть более сложный пример}
+\begin{block}{Задача}
+\begin{itemize}
+\item давайте генерить рукописные цифры типа MNIST
+\item генератор - случайные пиксели на поле 28х28
+\item дискриминатор - сравнивает с данными в MNIST
+\item ну и они обучают друг друга \footnote{http://neurohive.io/ru/tutorial/simple-gan-python-keras/]}
+\end{itemize}
+\end{block}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 10 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp01}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 20 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp02}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 30 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp03}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 40 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp04}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 50 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp05}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 60 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp06}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 70 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp07}
+}
+}
+
+\frame{
+\frametitle{Результат $\sim$ 80 эпох}
+\center{
+\includegraphics[width=0.5\textwidth]{GANexp08}
+}
+}
+
+\frame{
+\frametitle{Сложности при работе c GAN}
+\begin{block}{Сложности}
+\begin{itemize}
+\item несходимость (non-convergence)
+\item cхлопывание мод распределения (mode collapse): генератор коллапсирует, т.е выдает ограниченное количество разных образцов
+\item исчезающий градиент (diminished gradient): дискриминатор мочит генератора;
+\item высокая чувствительность к гиперпараметрам
+\end{itemize}
+\end{block}
+}
+
+\frame{
+\frametitle{Советы при работе c GAN}
+\begin{block}{Советы}
+\begin{itemize}
+\item нормализация данных: [-1;1]
+\item замена функции ошибки для $G$ с $min(log(1-D))$ на $max(logD)$
+\item cэмплирование из многомерного нормального распределения вместо равномерного
+\item batch normalization или layer normalization в G и D*
+\item метки для данных, если они имеются, т.е обучать дискриминатор еще и классифицировать образцы
+\end{itemize}
+\end{block}
+}
+
+%\includegraphics[width=\textwidth]{GAN_training_anim.gif}
+
+\section{GAN - примеры}
+
+\frame{
+\frametitle{Пример: StackGAN}
+\begin{columns}
+\column{0.4\textwidth}
+\textbf{StackGAN} - порождающая состязательная сеть для генерации фотореалистичных изображений (256x256) исходя из текстового описания.
+\column{0.6\textwidth}
+\includegraphics[width=\textwidth]{StackGAN}
+\end{columns}
+}
+
+\frame{
+\frametitle{Пример: LAPGAN}
+\includegraphics[width=0.7\textwidth]{LAPGANtest}
+\includegraphics[width=0.7\textwidth]{LAPGANtrain}
+
+\textbf{LAPGAN} - генеративная параметрическая модель, представленная пирамидой лапласианов с каскадом сверточных нейронных сетей внутри, которая генерирует изображения постепенно от исходного изображения с низким разрешением к изображению с высоким
+}
+
+\frame{
+\frametitle{Пример: PassGAN}
+\textbf{PassGAN} - генеративно-состязательная сеть для генерации паролей. Обучается на утекших выборках (RockYou, LinkedIn и др.) 
+}
+
+
+\section{Немного практики}
+
+\frame
+{
+\frametitle{Фреймворки для работы с ИНС}
+\begin{itemize}
+\item tensorflow - развивался Google, ранее был более популярный. Внутри себя имеет облегченный фреймворк keras, который ранее был самостоятельным и работал как поверх tensorflow, так и поверх torch
+\item pytorch (torch) - развиваеся Facebook (Meta)\footnote{Иноагент и нежелательная организация}. На сегодняшний день наиболее популярен
+\item theano, kaffe, MS CNTK и др - менее популярны и распространены
+\item из относительно свежего есть еще JAX, который умеет работать с keras
+\end{itemize}
+}
+
+\frame
+{
+\frametitle{Задание чтобы немного освоиться - Computer Vision}
+\begin{itemize}
+\item прочитать QuickStart по keras и установить его в изолированном окружении или пользуясь Google Colab
+\item рассмотреть один из примеров\footnote{https://keras.io/examples/vision/}
+\item сделать свой блокнот ipynb с примером и скинуть мне ссылку на colab или github/gitlab 
+\end{itemize}
+}
+
+
+
+\frame
+{
+\frametitle{Самостоятельное задание}
+Используя: 
+\begin{itemize}
+\item librosa\footnote{https://librosa.org/doc/latest/index.html} либо SciPy\footnote{https://docs.scipy.org/doc/scipy/reference/generated/scipy.signal.spectrogram.html} научиться загружать звуковые файлы (wav или pcm) и строить двумерную спектрограмму
+\end{itemize}
+}
+
+\frame
+{
+Далее на выбор - определение по спектрограмме пола диктора\footnote{https://github.com/jim-schwoebel/voice\_gender\_detection} либо произносимой цифры\footnote{https://github.com/Jakobovski/free-spoken-digit-dataset}
+\begin{itemize}
+\item сделать свой блокнот ipynb с примером и скинуть мне ссылку на colab или github/gitlab 
+\item для исходных датасетов рассчитать спектрограммы и разложить их по папкам в рамках обучающей выборки
+\item с помощью keras построить модель классификации
+\item можно обучить одну из готовых моделей классификации изображений keras либо собрать свою из чередующихся слоев Conv2D/Pooling и полносвязного слоя в конце
+\item в качестве функции ошибки (т.к. это классификация) выбираем CrossEntropy
+\item постарайтесь попробовать разные модели, чтобы потом сравнить
+\end{itemize}
+}
+
+\frame{
+Доп задание - попробуйте аналогичный эксперимент только с одномерной сверткой (Conv1D) и подачей на вход исходного pcm (звуковой сигнал) вместо спектрограммы.
+
+Спойлер: Это будет считаться намного быстрее
+
+}
+
+
+
+\end{document}

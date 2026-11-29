@@ -1,0 +1,482 @@
+\documentclass{beamer}
+
+%поддержка русского языка
+\usepackage[utf8x]{inputenc}%кодировка
+\usepackage[english,russian]{babel}%переносы, многоязычность
+\usepackage{graphics,epsfig, listings,subfigure}
+\usepackage{xmpmulti}
+\usepackage{tikz}
+
+%\definecolor{kugreen}{RGB}{50,93,61}%для стиля
+%\definecolor{kugreenlys}{RGB}{132,158,139}
+%\definecolor{kugreenlyslys}{RGB}{173,190,177}
+%\definecolor{kugreenlyslyslys}{RGB}{214,223,216}
+
+\usepackage{beamerthemesplit}%для панельки снизу
+\newtheorem{rusdefn}{Определение}
+\newtheorem{rusmindexp}{Мысленный эксперимент}
+\newtheorem{rustheorem}{Теорема}
+\newenvironment{metaverbatim}{\verbatim}{\endverbatim}
+
+\mode<presentation>
+{  
+  \usetheme{CambridgeUS}
+  %\usetheme{Hannover}  
+  %\usecolortheme[named=kugreen]{structure}
+  \useinnertheme{circles}
+  \usefonttheme[onlymath]{serif}
+  \setbeamertemplate{blocks}[rounded][shadow=true]%внешний вид поля
+}
+%\logo{\includegraphics[width=0.05\textwidth]{cat}}%логотип в левом верхнем углу
+\setbeamertemplate{navigation symbols}{}%убирает символы навигации внизу
+
+\beamersetuncovermixins{\opaqueness<1>{30}}{\opaqueness<2->{25}}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+
+\title{ТСДиОИ - Технологии сбора данных из открытых источников}
+\subtitle{Лекция 2: Методы предварительной обработки данных для машинного обучения, обучающая и валидационная выборки.}
+\author{}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage \vspace{-0.5cm}
+}
+
+
+\frame
+{
+\frametitle{План лекции}
+\tableofcontents
+}
+
+
+
+\section{Переобучение и регуляризация}
+\frame
+{
+\frametitle{Линейная регрессия}
+\begin{block}{гипотеза}
+$h_\theta (x) = \theta_0 x_0 + \theta_1 x_1 = \theta^T X$, где  $x_0=1$
+\end{block}
+\pause
+\begin{block}{}
+А если не получается достаточно точности?
+\end{block}
+\pause
+\begin{block}{}
+Можно:
+\pause
+\begin{itemize}
+\item добавить нелинейности: $h_\theta (x) = \theta_0 + \theta_1 x + \theta_2 x^2$
+\pause
+\item комбинировать признаки: $h_\theta (x_1,x_2) = \theta_0 + \theta_{11} x_1 + \theta_{12} x_1 x_2$
+\item нелинейность необязательно степенная: $h_\theta (x_1,x_2) = \theta_0 + \theta_{1} \sqrt{x_1}$
+\end{itemize}
+\end{block}
+\begin{block}{}
+\textbf{Полиномиальная регрессия
+}\end{block}
+
+}
+
+\frame{
+\frametitle{Функция потерь}
+\begin{block}{}
+Для линейной регрессии функция потерь определяется следующим образом:
+
+$J(\theta_0,\theta_1,...\theta_n) = J(\theta) = \dfrac{1}{2m}\Sigma_{i=1}^m\left(h_\theta(x^i)-y^i \right)^2 $
+\end{block}
+\begin{block}{}
+Так и оставим?
+\end{block}
+}
+
+\frame{
+\frametitle{Переобучение}
+\begin{columns}
+\column{0.6\textwidth}
+\textbf{Если модель слишком хорошо описывает данные обучающей выборки - это тоже плохо!
+}\column{0.4\textwidth}
+\includegraphics[scale=0.3]{botan}
+\end{columns}
+}
+
+\frame{
+\frametitle{Регуляризация}
+\begin{itemize}
+\item признаки высших порядков имеют смысл \textbf{возмущения}
+\item чем выше порядок признака - тем меньше должен быть его вклад
+\item введение штрафов для высоких степеней признаков - регуляризация
+\end{itemize}
+\begin{rusdefn}
+Регуляризация - добавление штрафных слагаемых в функцию потерь $J(\theta)$ вида:
+
+$\lambda \theta_j^2$, где $\theta_j$ - параметры для высших порядков признаков ($j>0$). $\lambda$ - параметр регуляризации.
+
+Функция потерь будет записана в виде:
+$J(\theta) = \dfrac{1}{2m}\Sigma_{i=0}^m (h_\theta(x_i)-y_i)^2 + \dfrac{\lambda}{2m}\Sigma_{j=1}^n \theta_j^2$
+\end{rusdefn}
+}
+
+\section{Перерыв}
+\frame
+{
+\frametitle{Перерыв}
+\begin{center}
+\includegraphics[width=0.3\textwidth]{break.png}
+\end{center}
+}
+
+
+\section{Классификация}
+\frame{
+\frametitle{Бинарная классификация}
+\begin{itemize}
+\item бинарная - два типа объектов
+\item можно попробовать свести задачу к линейной регрессии, чтобы $y \in (0,1)$, так, чтобы $y > 0.5 \rightarrow $ класс1, $y \leq 0.5 \rightarrow $ класс2
+\item но функция классификации не является линейной!
+\item сигмоидальная функция (сигмоида) или логистическая функция: $ g(z) = \dfrac{1}{1 + e^{-z}}$
+\end{itemize}
+\begin{center}
+\includegraphics[width=0.9\textwidth]{sigmoidfunc.png}
+\end{center}
+}
+
+\section{Логистическая регрессия}
+\frame{
+\frametitle{Логистическая регрессия}
+\begin{block}{}
+$h_\theta (x) = g ( \theta^T x )$, где $ g(z) = \dfrac{1}{1 + e^{-z}}$, $ z = \theta^T x $
+
+h - вероятность принадлежености к классу
+\end{block}
+
+\begin{block}{Свойства вероятности}
+$h_\theta(x) = P(y=1 | x \theta) = 1 - P(y=0 | x \theta)$
+$P(y = 0 | x;\theta) + P(y = 1 | x ; \theta) = 1$
+\end{block}
+
+\begin{block}{Границы принятия решения}
+$h_\theta(x) \geq 0.5 \rightarrow y = 1$
+
+$h_\theta(x) < 0.5 \rightarrow y = 0 $
+\end{block}
+}
+
+
+\frame{
+\frametitle{Логистическая регрессия}
+
+\begin{block}{Свойства, граничные условия}
+$z=0, e^{0}=1 \Rightarrow g(z)=1/2$
+
+$z \to \infty, e^{-\infty} \to 0 \Rightarrow g(z)=1 $
+
+$ z \to -\infty, e^{\infty}\to \infty \Rightarrow g(z)=0 $
+\end{block}
+
+\begin{block}{следовательно}
+$ \theta^T x \geq 0 \Rightarrow y = 1 $
+
+$ \theta^T x < 0 \Rightarrow y = 0 $
+\end{block}
+
+}
+
+\frame{
+\frametitle{Функция потерь}
+\begin{rusdefn}
+Функция потерь для логистической регресси
+$J(\theta) = \dfrac{1}{m} \sum_{i=1}^m \mathrm{Cost}(h_\theta(x^{(i)}),y^{(i)})$, где
+\vspace{0.5cm}
+
+$\mathrm{Cost}(h_\theta(x),y) = -\log(h_\theta(x)) \;  \text{if y = 1}$
+\vspace{0.5cm}
+
+$\mathrm{Cost}(h_\theta(x),y) = -\log(1-h_\theta(x)) \;  \text{if y = 0}$
+\end{rusdefn}
+}
+
+\frame{
+\frametitle{Функция потерь}
+\begin{block}{Свойства}
+$\mathrm{Cost}(h_\theta(x),y) = 0 \text{ if } h_\theta(x) = y $
+
+\vspace{0.5cm}
+
+$\mathrm{Cost}(h_\theta(x),y) \rightarrow \infty \text{ if } y = 0 \; \mathrm{and} \; h_\theta(x) \rightarrow 1 $
+
+\vspace{0.5cm}
+
+$\mathrm{Cost}(h_\theta(x),y) \rightarrow \infty \text{ if } y = 1 \; \mathrm{and} \; h_\theta(x) \rightarrow 0$
+\end{block}
+}
+
+\frame{
+\frametitle{Упрощенная функция потерь}
+$h = g(X\theta)$
+
+\vspace{0.5cm}
+
+$J(\theta) = \frac{1}{m} \cdot \left(-y^{T}\log(h)-(1-y)^{T}\log(1-h)\right)$
+
+\begin{block}
+{Алгоритм градиентного спуска}
+$Repeat$
+$ \lbrace$ 
+
+\vspace{0.3cm}
+
+\hspace{0.5cm}
+
+$\theta_j := \theta_j - \alpha \dfrac{\partial}{\partial \theta_j}J(\theta) $
+
+\vspace{0.3cm}
+
+$\rbrace$
+
+\end{block}
+
+Как будет в итоге выглядеть алгоритм (продифференцируйте)?
+}
+
+
+\frame{
+\frametitle{Градиентный спуск}
+
+\begin{block}{Алгоритм градиентного спуска}
+$Repeat$
+$ \lbrace$ 
+
+\vspace{0.3cm}
+
+\hspace{0.5cm}
+
+$\theta_j := \theta_j - \frac{\alpha}{m} \sum_{i=1}^m (h_\theta(x^{(i)}) - y^{(i)}) x_j^{(i)}$
+
+\vspace{0.3cm}
+
+$\rbrace$
+
+\end{block}
+
+\begin{block}{векторное представление}
+$\Theta := \Theta - \dfrac{\alpha}{m} X^T g(X\Theta - y)$
+\end{block}
+}
+
+\section{Много классов}
+\frame{
+\frametitle{Много классов - один против всех}
+\begin{columns}
+\column{0.5\textwidth}
+\includegraphics[scale=0.25]{multiclass.jpeg}
+\column{0.35\textwidth}
+
+$ y \in \lbrace0, 1 ... n\rbrace$
+
+\vspace{0.3cm}
+
+$h_\theta^{(0)}(x) = P(y = 0 | x ; \theta) $
+
+\vspace{0.3cm}
+
+$ h_\theta^{(1)}(x) = P(y = 1 | x ; \theta)$
+
+\vspace{0.3cm}
+
+$\cdots $
+
+\vspace{0.3cm}
+
+$h_\theta^{(n)}(x) = P(y = n | x ; \theta)$
+
+\end{columns}
+
+\vspace{0.3cm}
+\begin{center}
+
+$\mathrm{prediction} = \max_i( h_\theta ^{(i)}(x) )$
+
+\end{center}
+}
+
+\frame{
+\frametitle{Вопросы}
+}
+
+\section{Перерыв}
+\frame
+{
+\frametitle{Перерыв}
+\begin{center}
+\includegraphics[width=0.3\textwidth]{break.png}
+\end{center}
+}
+
+
+\section{Масштабирование признаков}
+\frame{
+\frametitle{Масштабирование/обезразмеривание признаков - feauture scaling}
+\begin{itemize}
+\item каждая физическая величина имеет размерность
+\pause
+\item в функционале потерь складываются года и километры?? WTF??!!!
+\pause
+\item для всех признаков необходимо (по крайней мере желательно) провести процедуру нормализации, цель - уместить все в примерно в интервале $-1 < x_j^i < 1$
+\item средняя нормализация:
+$x_j^i \longleftarrow \dfrac{(x_j^i - \mu_j)}{max(x_j)-min(x_j)}$, где $\mu_j$ - среднее значение j-ого признака в обучающей выборке
+
+\item min/max нормализация с обезразмериванием (0,1):
+$x_j^i \longleftarrow \dfrac{(x_j^i - \min(x_j))} {max(x_j)-min(x_j)}$
+
+\end{itemize}
+}
+
+\frame{
+\frametitle{Пример: проведите масштабирование признаков}
+
+Имеющиеся данные $m=4$ примера для обучения:
+
+\begin{tabbing}
+\hspace{30pt}\=\hspace{70pt}\=\hspace{50pt}\=\kill
+\textbf{год} \> \textbf{пробег (км)} \> \textbf{кол-во} \> \textbf{цена (руб.)} ($Y$) \\ 
+1990 \> 500 123 \> 10 \> 50 000  \\ 
+2000 \> 367 000 \> 5 \> 230 000  \\ 
+2005 \> 380 000 \> 4 \> 300 000  \\ 
+2005 \> 100 000 \> 4 \> 401 000
+\end{tabbing}
+
+Проведите масштабирование признаков $j=2$ (пробег) для обоих способов масштабирования.
+}
+
+\section{Обучающая и контрольная выборки}
+
+\frame{
+\frametitle{Переобучение}
+\begin{columns}
+\column{0.6\textwidth}
+\begin{block}{Переобучение}
+Если модель слишком хорошо описывает данные обучающей выборки - это тоже плохо!
+\end{block}
+
+\begin{block}{Регуляризация}
+Регуляризация помогает справится с переобучением.
+\end{block}
+
+\begin{block}{}
+Но как понять, что мы столкнулись с переобучением?
+\end{block}
+
+\column{0.4\textwidth}
+\includegraphics[scale=0.3]{botan}
+\end{columns}
+}
+
+
+\frame
+{
+\frametitle{Обучающая и контрольная выборка}
+\begin{block}
+{Всю имеющуюся выборку делим на:}
+\begin{itemize}
+\item обучающую - 60-80\% 
+\item тестовую (контрольную) - 10-20\%
+\item кросс-валидационную - 10-20\%
+\end{itemize}
+\end{block}
+
+\pause
+
+\begin{block}{}
+На \textbf{обучающей выборке} минимизируем $J(\Theta)$.
+\end{block}
+\pause
+
+\begin{block}{}
+На \textbf{валидационной выборке} подбираем \textit{гиперпараметры} модели, например, $\lambda$, так, чтобы ошибка была минимальна.
+\end{block}
+
+\pause
+
+\begin{block}{}
+На \textbf{тестовой выборке} оцениваем ошибку для каждого набора параметров модели + \textit{гиперпараметров}.
+\end{block}
+}
+
+\frame
+{
+\frametitle{Пример}
+\begin{block}
+{Как разбить на обучающую и тестовую выборки следующие данные?}
+\begin{enumerate}
+\item $x=0,y=0$
+\item $x=0.15,y=0.2$
+\item $x=0.25,y=0.4$
+\item $x=0.55,y=0.5$
+\item $x=0.8,y=0.77$
+\item $x=0.9,y=1.0$
+\item $x=1.1,y=1.15$
+\item $x=1.2,y=1.23$
+\item $x=1.35,y=1.4$
+\item $x=1.5,y=1.53$
+\end{enumerate}
+\end{block}
+}
+
+\section{Перерыв}
+\frame
+{
+\frametitle{Перерыв}
+\begin{center}
+\includegraphics[width=0.3\textwidth]{break.png}
+\end{center}
+}
+
+\section{Практические задачи}
+\frame
+{
+\begin{block}{Крайности обучения с учителем}
+\begin{itemize}
+\item слишком сложная модель - есть риск переобучения - \textbf{высокая дисперсия}
+\item слишком простая модель - есть риск недообучения - \textbf{высокое смещение}
+\item компромисс: достаточно точно описать входные данные, при этом не перемудрить и сохранить способность к \textit{обобщению}.
+\end{itemize}
+
+\end{block}
+
+\begin{rusdefn}
+\textbf{Смещение} — это ошибка, возникающая в результате ошибочного предположения в алгоритме обучения. В результате большого смещения алгоритм может пропустить связь между признаками и выводом (недообучение).
+
+\textbf{Дисперсия} — это ошибка чувствительности к малым отклонениям в тренировочном наборе. При высокой дисперсии алгоритм может как-то трактовать случайный шум в тренировочном наборе, а не желаемый результат (переобучение).
+\end{rusdefn}
+}
+
+\section{Регуляризация-2}
+\frame{
+\frametitle{Регуляризация - уточнение}
+Полиномиальная регрессия: $h_\theta (x) = \theta_0 + \theta_1 x + \theta_2 x^2 + ... + \theta_n x^n$
+
+\pause
+
+Или многомерная регрессия: $h_\theta (x) = \theta_0 + \theta_1 x_1 + \theta_2 x_2 + ... + \theta_n x_n$
+
+\pause
+
+\begin{rusdefn}
+Регуляризация - добавление штрафных слагаемых в функцию потерь $J(\theta)$ вида:
+
+$\lambda \theta_j^2$, где $\theta_j$ - параметры для высших порядков признаков ($j>0$). $\lambda$ - параметр регуляризации.
+
+Функция потерь будет записана в виде:
+$J(\theta) = \dfrac{1}{2m}\Sigma_{i=0}^m (h_\theta(x_i)-y_i)^2 + \dfrac{\lambda}{2m}\Sigma_{j=1}^n \theta_j^2$
+\end{rusdefn}
+
+\begin{block}{Вопрос}
+Как выглядит выражение для шага градиентного спуска?
+\end{block}
+}
+
+\end{document}

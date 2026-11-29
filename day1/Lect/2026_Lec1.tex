@@ -1,0 +1,936 @@
+\documentclass{beamer}
+
+%поддержка русского языка
+\usepackage[utf8x]{inputenc}%кодировка
+\usepackage[english,russian]{babel}%переносы, многоязычность
+\usepackage{graphics,epsfig, subfigure}
+\usepackage{xmpmulti}
+
+%\definecolor{kugreen}{RGB}{50,93,61}%для стиля
+%\definecolor{kugreenlys}{RGB}{132,158,139}
+%\definecolor{kugreenlyslys}{RGB}{173,190,177}
+%\definecolor{kugreenlyslyslys}{RGB}{214,223,216}
+
+\usepackage{beamerthemesplit}%для панельки снизу
+\usepackage{tikz}
+
+\newtheorem{rusdefn}{Определение}
+\newtheorem{rusmindexp}{Мысленный эксперимент}
+\newtheorem{rustheorem}{Теорема}
+
+\mode<presentation>
+{  
+  \usetheme{CambridgeUS}
+  %\usetheme{Hannover}  
+  %\usecolortheme[named=kugreen]{structure}
+  \useinnertheme{circles}
+  \usefonttheme[onlymath]{serif}
+  \setbeamertemplate{blocks}[rounded][shadow=true]%внешний вид поля
+}
+%\logo{\includegraphics[width=0.05\textwidth]{cat}}%логотип в левом верхнем углу
+\setbeamertemplate{navigation symbols}{}%убирает символы навигации внизу
+
+\beamersetuncovermixins{\opaqueness<1>{30}}{\opaqueness<2->{25}}
+
+\setbeamerfont{frametitle}{series=\bfseries}
+\setbeamerfont{block title}{series=\bfseries}
+
+\title{ТСДиОИ - Технологии сбора данных из открытых источников}
+\subtitle{Лекция 1: Определение и задачи машинного обучения. Фреймворк машинного обучения sklearn.}
+\author{}
+\date{\today}
+
+\begin{document}
+\frame{\titlepage \vspace{-0.5cm}
+}
+
+\frame
+{
+\frametitle{План лекции}
+{\scriptsize \tableofcontents}
+}
+
+\section{Введение}
+\subsection{Машинное обучение}
+\frame
+{
+\frametitle{Машинное обучение}
+\begin{rusdefn}
+Машинное обучение - область знаний, которая дает возможность компьютерам \textit{обучаться} без перепрограммирования извне. \footnote{Arthur Samuel}
+\end{rusdefn}
+\begin{rusdefn}
+Пусть компьютерной программе поставлена задача обучаться выполнять задание $T$ (task) на примерах $E$ (experience) с измеряемым параметром качества $P$ (performance). Машинное обучение реализуется, если качество $P$ выполнения задания $T$ растет с увеличением опыта $E$. \footnote{Tom Mitchel}
+\end{rusdefn}
+}
+
+\frame
+{
+\frametitle{Машинное обучение - пример 1}.
+\begin{block}{Игра в шашки}
+\begin{itemize}
+\pause
+\item $T$ - задача игры в шашки
+\pause
+\item $E$ - запись большого количества партий в шашки
+\pause
+\item $P$ - вероятность, что компьютер выиграет в шашки
+\end{itemize}
+\end{block}
+}
+
+\frame
+{
+\frametitle{Машинное обучение - пример 2}.
+\begin{block}{Прогноз курса доллара по твитам Д.Трампа}
+\pause
+\begin{itemize}
+\pause
+\item $T$ - задача прогнозирования курса доллара
+\pause
+\item $E_1$ - история курса доллара
+\pause
+\item $E_2$ - история твитов Трампа
+\pause
+\item $P$ - разница между прогнозируемым курсом и реальным курсом,
+\pause
+взятая со знаком "минус"
+\end{itemize}
+\end{block}
+}
+
+\frame
+{
+\frametitle{Разновидности машинного обучения}
+\begin{rusdefn}
+\textbf{Обучение с учителем (supervised learning)} - в обучающей выборке ($E$), для каждой совокупности входных данных (признаков) $X$ заранее известны правильные выходные данные $Y$.
+
+\textbf{Классификация} - предсказание дискретных величин.
+
+\textbf{Регрессия} - предсказание непрерывных величин.
+
+Регрессия может быть сведена к классификации путем квантования выходных данных.
+\end{rusdefn}
+}
+
+
+\frame{
+\frametitle{Примеры}
+\begin{block}{Вопрос}
+
+\end{block}
+}
+
+\frame
+{
+\frametitle{Разновидности машинного обучения}
+\begin{rusdefn}
+\textbf{Без обучения (unsupervised learning)} - в выборке ($E$) присутствует совокупность данных $X$, о которых ничего особо не известно.
+
+\textbf{Кластеризация} - группировка объектов со схожими признакам.
+\end{rusdefn}
+}
+
+\frame
+{
+\frametitle{Алгоритмы машинного обучения}
+Машинное обучение не сводится к искусственными нейронным сетям. К машинному обучению относятся:
+\begin{itemize}
+\item линейная регрессия
+\item логистическая регрессия
+\item метод опорных векторов
+\item искусственные нейронные сети
+\item эволюционные вычисления
+\end{itemize}
+}
+
+\subsection{Искусственные нейронные сети}
+\frame
+{
+\frametitle{Нейронные сети}
+\begin{rusdefn}
+\textbf{Искусственная нейронная сеть (ИНС)} - математическая модель, а также её программное или аппаратное воплощение, построенная по принципу организации и функционирования биологических нейронных сетей - на сегодняшний день основной метод реализации ИИ
+\end{rusdefn}
+\begin{center}
+\includegraphics[width=0.7\textwidth]{Neuron3.png}
+\end{center}
+}
+
+\frame
+{
+\frametitle{Генетические алгоритмы}
+\begin{columns}
+\column{0.7\textwidth}
+\begin{rusdefn}
+\textbf{Генетический алгориитм (genetic algorithm)} - это эвристический алгоритм поиска, используемый для решения задач оптимизации и моделирования путём случайного подбора, комбинирования и вариации искомых параметров с использованием механизмов, аналогичных естественному отбору в природе.
+\end{rusdefn}
+
+\column{0.3\textwidth}
+\includegraphics[width=\textwidth]{genetic.png}
+\end{columns}
+}
+
+
+\subsection{Введение в машинное обучение}
+\frame{
+\frametitle{Определение}
+\begin{rusdefn}
+Пусть компьютерной программе поставлена задача обучаться выполнять задание $T$ (task) на примерах $E$ (experience) с измеряемым параметром качества $P$ (performance). Машинное обучение реализуется, если качество $P$ выполнения задания $T$ растет с увеличением опыта $E$. \footnote{Tom Mitchel}
+\end{rusdefn}
+\begin{block}{Разновидности}
+\begin{itemize}
+\item обучение с учителем: классификация, регрессия
+\item обучение без учителя: кластеризация, детектирование аномалий
+\end{itemize}
+\end{block}
+}
+
+\section{Линейная регрессия}
+\frame{
+\frametitle{Линейная регрессия}
+
+\begin{rusdefn}
+Одномерная линейная регрессия - аппроксимация эмпирической зависимости $y(x)$ прямой $y=\theta_1 x_1+\theta_0$.
+\end{rusdefn}
+
+\includegraphics[width=\textwidth]{regression}
+
+}
+
+
+\frame{
+\frametitle{Линейная регрессия}
+\begin{block}
+{Когда использовать линейную регрессию?}
+\begin{itemize}
+\item есть теоретическая модель $y \sim ax+b$
+\item есть тренд в экспериментальных данных или общие соображения
+\end{itemize}
+\end{block}
+\pause
+\begin{columns}
+\column{0.4\textwidth}
+\begin{block}{Когда \textbf{НЕ} использовать линейную регрессию?}
+\begin{itemize}
+\item есть теоретическая модель $y \neq ax+b$
+\item экспериментальные данные никакого тренда не обнаруживают
+\end{itemize}
+\end{block}
+\column{0.6\textwidth}
+\includegraphics[scale=0.45]{regression2}
+\end{columns}
+}
+
+
+\frame{
+\frametitle{Пример: как падает стоимость авто от времени?}
+
+Имеющиеся данные $m=4$ примера для обучения:
+
+\begin{tabbing}
+\hspace{30pt}\=\hspace{70pt}\=\hspace{50pt}\=\kill
+\textbf{год} \> \textbf{пробег (км)} \> \textbf{кол-во} \> \textbf{цена (руб.)} ($Y$) \\ 
+1990 \> 500 123 \> 10 \> 50 000  \\ 
+2000 \> 367 000 \> 5 \> 230 000  \\ 
+2005 \> 380 000 \> 4 \> 300 000  \\ 
+2005 \> 100 000 \> 4 \> 401 000
+\end{tabbing} 
+}
+
+\frame{
+\frametitle{Многомерная линейная регрессия}
+\begin{block}{Одномерный случай}
+Как падает стоимость авто от времени?
+
+Данные для обучения:
+\begin{itemize}
+\item возраст авто (лет) - $x^i$
+\item стоимость этих авто (тыс.руб.) - $y_i$
+\item \textbf{гипотеза}: $h_\theta (x) = \theta_0 + \theta_1 x = \theta_0 x_0 + \theta_1 x_1 = \theta^T X$, где  $x^0=1$
+\item  $i$ пробегает от 1 до $m=4$ - количество данных в выборке, количество признаков $n=1$
+\item размерность $X$ - (2 x m)
+\item размерность $\Theta$ - (2 x 1), \textbf{Вопрос} $h(\theta)$ \textbf{- ?}
+\pause
+\item применяем \textit{одномерную} линейную регрессию
+\pause
+\item но надо еще учесть пробег и количество владельцев
+\end{itemize}
+\end{block}
+}
+
+
+\frame{
+\frametitle{Многомерная линейная регрессия}
+\begin{block}{Многомерный случай}
+Как падает стоимость авто от времени?
+
+Данные для обучения:
+\begin{itemize}
+\item возраст авто (лет) - $x_1^i$
+\item пробег (км) - $x_2^i$
+\item количество владельцев (шт.) - $x_3^i$
+\item стоимость этих авто (тыс.руб.) - $y_i$
+\item \textbf{гипотеза}: $h_\theta (x_i) = \theta_0 x_0^i + \theta_1 x_1^i + \theta_2 x_2^i + \theta_3 x_3^i = \langle\begin{array}{cccc}
+\theta_0 & \theta_1 & \theta_2 & \theta_3
+\end{array}\rangle \langle \begin{array}{c}
+x_0^i \\ 
+x_1^i \\ 
+x_2^i \\ 
+x_3^i
+\end{array}\rangle  = \theta^T X$, где  $x_0=1$
+\pause
+\item в матричном виде выглядит так же как одномерная
+\end{itemize}
+\end{block}
+}
+
+\frame{
+\frametitle{Вопросы}
+Решаем задачу линейной регрессии. Пусть размерность $X$ - (10 x 110).
+\begin{itemize}
+\pause
+\item чему равно $n$ (количество признаков)?
+\pause
+\item чему равно $m$ (количество данных в выборке)?
+\pause
+\item Какова размерность $\Theta$?
+\pause
+\item Какова размерность $X$?
+\pause
+\item Какова размерность $h(x) = \Theta^T X$?
+\end{itemize}
+}
+
+\frame{
+\frametitle{Пара определений}
+\begin{rusdefn}
+Пусть $X$ - набор данных, от которых зависит величина $Y$, решается задача линейной регрессии. $X$ называется признаками, $h(\Theta)$ - гипотезой, $\Theta$ - параметрами. В ходе решения данной задачи машинного обучения требуется найти такой набор параметров $\Theta$, который позволит наиболее точно приблизить величину $Y$ гипотезой $X$.
+\end{rusdefn}
+
+\begin{block}{}
+Как измерить $P$erformance (качество)? Как количественно характеризовать близость гипотезы к реальным данным?
+\end{block}
+}
+
+\subsection{Функционал потерь}
+\frame{
+\frametitle{Функция потерь}
+\begin{rusdefn}
+Для линейной регрессии функция потерь определяется следующим образом:
+
+$J(\theta_0,\theta_1,...\theta_n) = J(\theta) = \dfrac{1}{2m}\Sigma_{i=1}^m\left(h_\theta(x^i)-y^i \right)^2 $
+
+Имеет смысл отклонения гипотезы от реальных данных.
+\end{rusdefn}
+\pause
+\begin{block}{Вопрос}
+Какова размерность $J$, если $m=1111$, $n=11$?
+\end{block}
+\pause
+Задача - подобрать такие параметры $\theta$, чтобы минимизировать $J$
+}
+
+
+\subsection{Метод градиентного спуска}
+\frame{
+\frametitle{Метод градиентного спуска}
+\begin{block}{}
+Необходимо найти набор параметров $\theta$, при котором достигается минимум функции $J(\theta)$.
+\end{block}
+\begin{rusdefn}
+Метод градиентного спуска заключается в \textbf{одновременном} расчете всех частных производных $\dfrac{\partial J(\theta)}{\partial \theta_j}$ при фиксированных значениях $\theta_j$ и итеративном изменении $\theta_j$ на величину $\theta_j = \theta_j - \alpha \dfrac{\partial J(\theta)}{\partial \theta_j}$.
+
+$\alpha$ - скорость спуска.
+\end{rusdefn}
+}
+
+\frame{
+\frametitle{Метод градиентного спуска: алгоритм}
+\begin{enumerate}
+\item фиксируем $\theta_j$
+\item считаем одновременно численно все частные производные $\dfrac{\partial}{\partial\theta_j}J(\theta)$ в этой точке
+\item изменяем независимо все значения  $\theta_j$
+\item повторяем пока не сойдется ($\theta$ относительно изменяется на каждом шаге более, чем на $10^{-3}$ - \textbf{критерий сходимости})
+\end{enumerate}
+
+\begin{block}{}
+Как выбрать $\alpha$?
+
+Если слишком маленький - медленно будет сходиться, либо застрянет в локальном минимуме. 
+
+Если слишком большой - может не сойтись.
+
+Как правило подбирается эмпирически: 0.001, 0.003, 0.01, 0.03, 0.1, ....
+\end{block}
+}
+
+\frame{
+\frametitle{Метод градиентного спуска}
+
+Подставляя выражение для функционала потерь для задачи линейной регрессии:
+
+$\theta_j := \theta_j - \alpha \dfrac{\partial J(\theta)}{\partial \theta_j} = 
+\theta_j - \alpha \dfrac{1}{m} \Sigma_{i=1}^m (h_\theta(x^i)-y^i)x^i_j$
+
+\textbf{Домашнее задание (5 баллов)}: запишите эту формулу в матричном виде.
+
+}
+
+
+\subsection{Сравнение с аналитическим решением}
+\frame{
+\frametitle{Аналитическое решение}
+По свойству минимума функции
+все частные производные равны нулю.
+
+Другими словами:
+
+$\Sigma_{i=1}^m (h_\theta(x^i)-y^i)x^i_j = 0$
+
+\begin{block}{Вопрос на 5 баллов (вывести)}
+Можно показать, что это эквивалентно:
+
+$\theta = (X^TX)^{-1}X^Ty$
+
+\end{block}
+
+\begin{block}{Pro et Contra}
+\begin{itemize}
+\item[+] не надо итераций, 
+\item[+] не надо альфу подбирать
+\item[-] медленно работает при большом $n$: домашнее задание на 7 баллов - найти асимптотику $O(n)$ для аналитического решения
+\item[-] не всегда имеет точное решение (поиск обратной матрицы)
+\end{itemize}
+\end{block}
+}
+
+\subsection{Задания}
+\frame
+{
+\frametitle{Задания для самостоятельной работы}
+\begin{block}{Задачи}
+\begin{enumerate}
+\item найти аналитическое решение для задачи линейной регрессии $\theta = (X^TX)^{-1}X^Ty$  (\textit{5~баллов})
+\item записать формулу градиентного спуска в матричном виде (\textit{5~баллов})
+\item найти асимптотику $O(n)$ для аналитического решения $\theta = (X^TX)^{-1}X^Ty$ (\textit{7~баллов})
+\end{enumerate}
+\end{block}
+\begin{block}{Задания}
+\begin{enumerate}
+\item сейчас и далее - повторить содержимое лекции, знать определения и понятия
+\item повторить: git, python, docker, docker-compose
+\item подготовить рабочее место: jupyter notebook или colab, установить numpy, pandas, matplotlib и sklearn
+\end{enumerate}
+\end{block}
+}
+
+\frame
+{
+\frametitle{Перерыв}
+\begin{center}
+\includegraphics[width=0.3\textwidth]{break.png}
+\end{center}
+}
+
+
+
+\section{Классификация}
+\subsection{Байесовская классификация}
+
+\begin{frame}{Метод классификации Naive Bayes}
+\framesubtitle{Наивный байесовский классификатор}
+
+\begin{block}{Основная идея}
+\begin{itemize}
+    \item Вероятностный метод классификации на основе теоремы Байеса
+    \item Предполагает условную независимость признаков
+\end{itemize}
+\end{block}
+
+\begin{block}{Формула классификации}
+\small
+\[
+P(C|X) = \frac{P(C) \cdot P(X|C)}{P(X)} \propto P(C) \cdot \prod_{i=1}^{n} P(x_i|C)
+\]
+где:
+\begin{itemize}
+    \item $P(C|X)$ -- апостериорная вероятность класса $C$ при признаках $X$
+    \item $P(C)$ -- априорная вероятность класса
+    \item $P(X|C)$ -- правдоподобие признаков при данном классе
+    \item $P(X)$ -- нормализующая константа
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\subsection{Логистическая регрессия}
+
+\begin{frame}{Логистическая регрессия}
+\framesubtitle{Метод для бинарной классификации}
+\footnotesize
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Математическая модель}
+\small
+Логит-функция:
+\[
+z = \beta_0 + \beta_1x_1 + \beta_2x_2 + \dots + \beta_nx_n
+\]
+Сигмоидная функция:
+\[
+P(y=1|X) = \frac{1}{1 + e^{-z}} = \sigma(z)
+\]
+Классификация:
+\[
+\hat{y} = 
+\begin{cases}
+1, & \text{если } P(y=1|X) \geq 0.5 \\
+0, & \text{иначе}
+\end{cases}
+\]
+\end{block}
+\end{column}
+
+\begin{column}{0.5\textwidth}
+\begin{block}{Основная концепция}
+\begin{itemize}
+    \item Вероятностный метод для бинарной классификации
+    \item Предсказывает вероятность принадлежности к классу
+    \item Использует сигмоидную функцию для преобразования в вероятности
+\end{itemize}
+\end{block}
+
+\begin{block}{Преимущества}
+\begin{itemize}
+    \item Быстрое обучение
+    \item Интерпретируемость коэффициентов
+    \item Калиброванные вероятности
+    \item Хорошая базовая модель
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\end{frame}
+
+\begin{frame}{Логистическая регрессия: Обучение и расширения}
+\framesubtitle{Максимальное правдоподобие и многоклассовая классификация}
+
+
+\begin{block}{Функция потерь и обучение}
+\footnotesize
+Функция правдоподобия:
+\[
+L(\beta) = \prod_{i=1}^n P(y_i|X_i)^{y_i} (1 - P(y_i|X_i))^{1-y_i}
+\]
+Логарифмическая функция потерь:
+\[
+J(\beta) = -\sum_{i=1}^n \left[y_i \log(P_i) + (1-y_i) \log(1-P_i)\right]
+\]
+Оптимизация: градиентный спуск
+\end{block}
+
+
+\end{frame}
+
+\begin{frame}{Логистическая регрессия: Визуализация}
+\framesubtitle{Сигмоидная функция и принятие решений}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+% Оси
+\draw[->] (-5,0) -- (5,0) node[right] {$z$};
+\draw[->] (0,-0.2) -- (0,1.2) node[above] {$P(y=1|X)$};
+
+% Сигмоидная функция
+\draw[thick, blue, domain=-5:5, samples=100] plot (\x, {1/(1 + exp(-\x))});
+
+% Вертикальная линия при z=0
+\draw[dashed] (0,0) -- (0,1);
+\node at (0,-0.2) {0};
+
+% Горизонтальные линии вероятностей
+\draw[dashed] (-5,0.5) -- (5,0.5);
+\node[left] at (-5,0.5) {0.5};
+
+% Области классификации
+\node[blue] at (-2.5,1.1) {Класс 0 ($P < 0.5$)};
+\node[blue] at (2.5,1.1) {Класс 1 ($P \geq 0.5$)};
+
+% Подпись
+\node at (0,-0.8) {Сигмоидная функция: $\sigma(z) = \frac{1}{1 + e^{-z}}$};
+\end{tikzpicture}
+\end{center}
+
+\begin{footnotesize}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Интерпретация коэффициентов}
+\begin{itemize}
+    \item $\beta_j > 0$: признак увеличивает вероятность класса 1
+    \item $\beta_j < 0$: признак уменьшает вероятность класса 1
+\end{itemize}
+\end{block}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\begin{alertblock}{Ограничения}
+\begin{itemize}
+    \item Предполагает линейную разделимость
+    \item Чувствительна к мультиколлинеарности
+    \item Требует масштабирования признаков
+\end{itemize}
+\end{alertblock}
+\end{column}
+\end{columns}
+\end{footnotesize}
+
+\end{frame}
+
+
+\subsection{Дерево решений}
+
+\begin{frame}{Decision Tree: Визуальный пример}
+\framesubtitle{Пример дерева для классификации ирисов Фишера}
+\begin{columns}
+\column{0.5\textwidth}
+\begin{center}
+\begin{tikzpicture}[
+    level distance=1.5cm,
+    level 1/.style={sibling distance=4cm},
+    level 2/.style={sibling distance=2cm},
+    level 3/.style={sibling distance=2cm},
+    decision/.style={rectangle, draw=blue!50, fill=blue!10, rounded corners, text width=2.5cm, align=center},
+    leaf/.style={rectangle, draw=green!50, fill=green!10, rounded corners, text width=1.5cm, align=center}
+]
+\node[decision] {Длина чашелистика \\ < 2.45}
+    child {node[leaf] {Setosa}}
+    child {node[decision] {Ширина лепестка \\ < 1.75}
+        child {node[decision] {Длина лепестка \\ < 4.95}
+            child {node[leaf] {Versicolor}}
+            child {node[leaf] {Virginica}}
+        }
+        child {node[leaf] {Virginica}}
+    };
+\end{tikzpicture}
+\end{center}
+
+\column{0.35\textwidth}
+\begin{scriptsize}
+\begin{block}{Параметры дерева}
+\begin{itemize}
+    \item \texttt{max\_depth} - максимальная глубина
+    \item \texttt{min\_samples\_split} - минимальное samples для разделения
+    \item \texttt{min\_samples\_leaf} - минимальное samples в листе
+\end{itemize}
+\end{block}
+
+\begin{alertblock}{Проблемы}
+\begin{itemize}
+    \item Склонность к переобучению
+    \item Неустойчивость к малым изменениям данных
+    \item Жадный алгоритм построения
+\end{itemize}
+\end{alertblock}
+
+\end{scriptsize}
+
+\end{columns}
+
+\end{frame}
+
+
+\subsection{Случайный лес}
+
+\begin{frame}{Random Forest (Случайный лес)}
+\framesubtitle{Ансамблевый метод классификации и регрессии}
+
+\begin{footnotesize}
+\begin{block}{Основная концепция}
+\begin{itemize}
+    \item Ансамбль решающих деревьев (деревьев принятия решений)
+    \item Комбинирует принципы бэггинга (bootstrap aggregating) и случайного выбора признаков
+    \item Каждое дерево строится на случайном подмножестве данных и признаков
+\end{itemize}
+\end{block}
+
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\begin{block}{Процесс обучения}
+\begin{enumerate}
+    \item Выбор случайного подмножества данных (бутстрэп)
+    \item Случайный выбор подмножества признаков
+    \item Построение дерева решений
+    \item Повторение шагов 1-3 $N$ раз
+\end{enumerate}
+\end{block}
+\end{column}
+
+\begin{column}{0.48\textwidth}
+\begin{block}{Преимущества}
+\begin{itemize}
+    \item Высокая точность
+    \item Устойчивость к переобучению
+    \item Работа с пропущенными значениями
+    \item Оценка важности признаков
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\end{footnotesize}
+\end{frame}
+
+
+\begin{frame}{Random Forest: Случайный лес}
+\framesubtitle{Мощный ансамблевый метод машинного обучения}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\node[draw, rounded corners, fill=blue!10] (data) at (0,0) {Обучающие данные};
+\node[draw, rounded corners, fill=green!10] (tree1) at (-3,-1.5) {Дерево 1};
+\node[draw, rounded corners, fill=green!10] (tree2) at (0,-1.5) {Дерево 2};
+\node[draw, rounded corners, fill=green!10] (tree3) at (3,-1.5) {Дерево N};
+\node[draw, rounded corners, fill=red!10] (result) at (0,-3) {Итоговое предсказание};
+
+\draw[->] (data) -- (tree1);
+\draw[->] (data) -- (tree2);
+\draw[->] (data) -- (tree3);
+\draw[->] (tree1) -- (result);
+\draw[->] (tree2) -- (result);
+\draw[->] (tree3) -- (result);
+\end{tikzpicture}
+\end{center}
+
+\begin{block}{Принцип "мудрости толпы"}
+\begin{itemize}
+    \item Множество слабых учеников (деревьев) вместе образуют сильного ученика
+    \item Разные деревья обучаются на разных подвыборках данных
+    \item Снижение дисперсии и переобучения
+\end{itemize}
+\end{block}
+
+
+\end{frame}
+
+\subsection{Метод опорных векторов}
+
+
+\begin{frame}{Support Vector Machine (SVM)}
+\framesubtitle{Метод опорных векторов}
+
+\begin{footnotesize}
+\begin{block}{Основная идея}
+\begin{itemize}
+    \item Нахождение оптимальной разделяющей гиперплоскости
+    \item Максимизация зазора (margin) между классами
+    \item Использование опорных векторов - объектов, ближайших к гиперплоскости
+\end{itemize}
+\end{block}
+
+\begin{columns}[T]
+\begin{column}{0.58\textwidth}
+\begin{block}{Математическая формулировка}
+\small
+Для линейно разделимых данных:
+\[
+\begin{cases}
+\mathbf{w} \cdot \mathbf{x}_i + b \geq +1, & \text{если } y_i = +1 \\
+\mathbf{w} \cdot \mathbf{x}_i + b \leq -1, & \text{если } y_i = -1
+\end{cases}
+\]
+Задача оптимизации:
+\[
+\min_{\mathbf{w}, b} \frac{1}{2}\|\mathbf{w}\|^2
+\]
+\end{block}
+\end{column}
+
+\begin{column}{0.38\textwidth}
+\begin{block}{Преимущества}
+\begin{itemize}
+    \item Эффективен в высокомерных пространствах
+    \item Устойчив к переобучению
+    \item Работает с линейно и нелинейно разделимыми данными
+\end{itemize}
+\end{block}
+\end{column}
+\end{columns}
+
+\begin{alertblock}{Опорные векторы}
+\centering
+Только опорные векторы влияют на положение разделяющей гиперплоскости
+\end{alertblock}
+
+\end{footnotesize}
+\end{frame}
+
+\begin{frame}{SVM: Ядра и нелинейные случаи}
+\framesubtitle{Расширения метода опорных векторов}
+
+\begin{scriptsize}
+\begin{block}{Нелинейное разделение}
+\begin{itemize}
+    \item Использование ядер для отображения в пространство высшей размерности
+    \item Решение нелинейных задач без явного преобразования признаков
+\end{itemize}
+\end{block}
+
+\begin{block}{Популярные ядерные функции}
+\scriptsize
+\begin{itemize}
+    \item \textbf{Линейное}: $K(\mathbf{x}_i, \mathbf{x}_j) = \mathbf{x}_i \cdot \mathbf{x}_j$
+    \item \textbf{Полиномиальное}: $K(\mathbf{x}_i, \mathbf{x}_j) = (\gamma\mathbf{x}_i \cdot \mathbf{x}_j + r)^d$
+    \item \textbf{RBF (радиальная базисная)}: $K(\mathbf{x}_i, \mathbf{x}_j) = \exp(-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2)$
+    \item \textbf{Сигмоидальное}: $K(\mathbf{x}_i, \mathbf{x}_j) = \tanh(\gamma\mathbf{x}_i \cdot \mathbf{x}_j + r)$
+\end{itemize}
+\end{block}
+
+%\begin{columns}[T]
+%\begin{column}{0.48\textwidth}
+\begin{block}{Soft Margin SVM}
+\begin{itemize}
+    \item Для линейно неразделимых данных
+    \item Введение переменных ослабления $\xi_i$:
+    $\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum_{i=1}^n \xi_i$
+\end{itemize}
+\end{block}
+%\end{column}
+
+%\begin{column}{0.48\textwidth}
+\begin{alertblock}{Ключевые параметры}
+\begin{itemize}
+    \item \texttt{C} - параметр регуляризации
+    %\item \texttt{kernel} - тип ядра
+    %\item \texttt{$\gamma$} - параметр ядра RBF
+\end{itemize}
+\end{alertblock}
+%\end{column}
+%\end{columns}
+\end{scriptsize}
+
+\end{frame}
+
+\begin{frame}{SVM: Метод опорных векторов}
+\framesubtitle{Геометрическая интерпретация метода}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.7]
+% Данные класса +1
+\filldraw[blue] (1,1) circle (3pt);
+\filldraw[blue] (2,2) circle (3pt);
+\filldraw[blue] (1,3) circle (3pt);
+\filldraw[blue] (2,3) circle (3pt);
+
+% Данные класса -1
+\filldraw[red] (5,1) circle (3pt);
+\filldraw[red] (6,2) circle (3pt);
+\filldraw[red] (5,3) circle (3pt);
+\filldraw[red] (6,3) circle (3pt);
+
+% Опорные векторы
+\draw[thick, blue] (2,3) circle (6pt);
+\draw[thick, red] (5,3) circle (6pt);
+
+% Разделяющая гиперплоскость
+\draw[thick, green] (3.5,0) -- (3.5,4);
+\node[green] at (3.2,0) {Гиперплоскость};
+
+% Margin
+\draw[dashed, green] (2.5,0) -- (2.5,4);
+\draw[dashed, green] (4.5,0) -- (4.5,4);
+\node at (3.5,3.5) {Margin};
+
+% Подписи
+\node[blue] at (1,0.5) {Класс +1};
+\node[red] at (6,0.5) {Класс -1};
+\end{tikzpicture}
+\end{center}
+
+\begin{block}{Применение SVM}
+\begin{itemize}
+    \item Классификация текстов
+    \item Распознавание изображений
+    \item Хороший базовый метод для многомерной классификации
+\end{itemize}
+\end{block}
+
+\end{frame}
+
+\frame
+{
+\frametitle{Практическая работа с sklearn}
+\begin{itemize}
+\item основные понятия и представление данных
+\item работа с обучающей выборкой, pandas dataframe и numpy array
+\item разбиение выборки train/test
+\item Estimator API (примеры: NB, MLP, SVM, randomForest, decisionTree, LinearRegression)
+\item Transformer API (примеры: OHE)
+\item получение метрик качества обучения (classification report, confusion matrix, accuracy, r2)
+\item визуализация результатов обучения
+\end{itemize}
+}
+
+\frame
+{
+\frametitle{Задания (одно на выбор)}
+\framesubtitle{1. Буи}
+\begin{columns}
+\column{0.7\textwidth}
+\begin{block}{}
+\begin{itemize}
+\item есть сеть океанских буёв, которые меряют температуру воды/воздуха, волнение на море и пр.\footnote{https://www.kaggle.com/datasets/samoilovmikhail/ocean-buoys-data-1980-2025/data}
+\item выберите несколько квадратов по координатам и усредните информацию о температуре
+\item подготовьте данные, очистите от выбросов
+\item используйте линейную регрессию и проверьте, есть глобальное потепление 
+\end{itemize}
+\end{block}
+\column{0.3\textwidth}
+\includegraphics[width=\textwidth]{Greta.png}
+\end{columns}
+}
+
+\frame
+{
+\frametitle{Задания (одно на выбор)}
+\framesubtitle{2. Грибы}
+\begin{columns}
+\column{0.3\textwidth}
+\includegraphics[width=\textwidth]{mushrooms.png}
+\column{0.7\textwidth}
+\begin{block}{}
+\begin{itemize}
+\item есть таблица с параметрами грибов\footnote{https://visualization.group/data/mushroom} и указанием, какие их них съедобные
+\item как с ирисами надо построить классификатор на съедобные и несъедобные
+\item подготовьте данные, переведите категориальные признаки, используя one-hot кодирование 
+\item постройте матрицу confusion matrix, определите полноту и точность
+\item что здесь важнее полнота или точность?
+\end{itemize}
+\end{block}
+\end{columns}
+}
+
+
+\frame
+{
+\frametitle{Задания (одно на выбор)}
+\framesubtitle{3. Голоса}
+%\begin{columns}
+%\column{0.7\textwidth}
+%\begin{block}{}
+\begin{itemize}
+\item как MNIST только с голосами\footnote{https://github.com/Jakobovski/free-spoken-digit-dataset}
+\item переведите wav в pcm и приведите массивы к одинаковой длине
+\item постройте классификатор подобно тому как делали с MNIST и sklearn
+\item сравните несколько классификаторов
+\item если получилось не очень - пробуйте спектральное представление
+\end{itemize}
+%\end{block}
+%\column{0.3\textwidth}
+\center
+\includegraphics[width=0.5\textwidth]{voices.jpeg}
+%\end{columns}
+}
+
+
+\end{document}
